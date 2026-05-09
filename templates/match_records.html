@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container py-5">
+
+    <!-- 🔥 HEADER -->
+    <div class="d-flex justify-content-between align-items-center mb-5 flex-wrap gap-3">
+
+        <!-- LEFT: Back Button -->
+        {% if request.user.role == 'admin' or request.user.is_superuser %}
+<a href="{% url 'admin_dashboard' %}" class="btn btn-outline-secondary rounded-pill px-4 shadow-sm">
+    <i class="fa-solid fa-arrow-left me-2"></i> Dashboard
+</a>
+
+{% elif request.user.role == 'coordinator' %}
+<a href="{% url 'coordinator_dashboard' %}" class="btn btn-outline-secondary rounded-pill px-4 shadow-sm">
+    <i class="fa-solid fa-arrow-left me-2"></i> Dashboard
+</a>
+{% endif %}
+
+        <!-- CENTER: TITLE -->
+        <div class="text-center flex-grow-1">
+            <h2 class="fw-800 mb-1">🏆 Official Match Archives</h2>
+            <p class="text-muted small mb-0">Verified records of completed campus battles</p>
+        </div>
+
+        <!-- RIGHT: EXPORT -->
+        <button class="btn btn-dark rounded-pill px-4 shadow-sm" onclick="window.print()">
+            <i class="fa-solid fa-file-pdf me-2"></i>Export
+        </button>
+
+    </div>
+
+    <div class="accordion" id="recordsAccordion">
+        {% for match in matches %}
+        <div class="accordion-item border-0 mb-3 shadow-sm rounded-4 overflow-hidden">
+            <h2 class="accordion-header">
+                <button class="accordion-button collapsed p-4" type="button" data-bs-toggle="collapse" data-bs-target="#match{{ match.id }}">
+                    <div class="d-flex justify-content-between w-100 align-items-center me-3">
+                        <div style="width: 30%">
+                            <span class="badge bg-primary mb-2">{{ match.event.title }}</span>
+                            <div class="small text-muted">{{ match.event.date|date:"d M Y" }}</div>
+                        </div>
+                        <div class="d-flex align-items-center justify-content-center flex-grow-1">
+                            <span class="fw-bold fs-5">{{ match.team_a.name }}</span>
+                            <span class="mx-3 badge bg-dark fs-4">{{ match.score_a }} - {{ match.score_b }}</span>
+                            <span class="fw-bold fs-5">{{ match.team_b.name }}</span>
+                        </div>
+                        <div class="text-end" style="width: 20%">
+                            <span class="text-success fw-bold">
+                                <i class="fa-solid fa-trophy me-1"></i> 
+                                {% if match.score_a > match.score_b %}{{ match.team_a.name }}{% else %}{{ match.team_b.name }}{% endif %}
+                            </span>
+                        </div>
+                    </div>
+                </button>
+            </h2>
+            <div id="match{{ match.id }}" class="accordion-collapse collapse" data-bs-parent="#recordsAccordion">
+                <div class="accordion-body bg-light p-4">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6 class="fw-800 border-bottom pb-2">{{ match.team_a.name }} Squad</h6>
+                            <ul class="list-group list-group-flush">
+    {% for member in match.team_a.teammember_set.all %}
+    <li class="list-group-item bg-transparent d-flex justify-content-between">
+        <span>{{ member.student.full_name }}</span>
+        <span class="text-muted small">{{ member.student.register_number }}</span>
+    </li>
+    {% endfor %}
+</ul>
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="fw-800 border-bottom pb-2">{{ match.team_b.name }} Squad</h6>
+                            <ul class="list-group list-group-flush">
+    {% for member in match.team_b.teammember_set.all %}
+    <li class="list-group-item bg-transparent d-flex justify-content-between">
+        <span>{{ member.student.full_name }}</span>
+        <span class="text-muted small">{{ member.student.register_number }}</span>
+    </li>
+    {% endfor %}
+</ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="text-center py-5">
+            <i class="fa-solid fa-folder-open fs-1 text-muted mb-3"></i>
+            <p class="text-muted">No finalized match records found.</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

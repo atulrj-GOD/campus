@@ -1,0 +1,247 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Media Vault | CampusHub OS</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-glow: rgba(99, 102, 241, 0.6);
+            --dark: #020617;
+            --glass: rgba(15, 23, 42, 0.85);
+            --border: rgba(255, 255, 255, 0.1);
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--dark);
+            color: #fff;
+            min-height: 100vh;
+        }
+
+        /* ===== UNIFIED BACKGROUND SYSTEM ===== */
+        .bg-system-image {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -3;
+            background: url("{% static 'images/homee.jpg' %}") no-repeat center center;
+            background-size: cover;
+            background-attachment: fixed;
+            filter: brightness(0.2) saturate(0.5);
+        }
+
+        .mesh-gradient-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -2;
+            background: radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.1) 0px, transparent 50%);
+            backdrop-filter: blur(15px);
+        }
+
+        /* ===== NAVIGATION & BUTTONS ===== */
+        .btn-glass-nav {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border);
+            padding: 10px 20px;
+            border-radius: 14px;
+            color: #fff;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-glass-nav:hover {
+            background: rgba(99, 102, 241, 0.1);
+            border-color: var(--primary);
+            color: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        /* ===== GLASS CARDS ===== */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            transition: all 0.3s ease;
+        }
+
+        .input-glass {
+            background: rgba(255, 255, 255, 0.05) !important;
+            border: 1px solid var(--border) !important;
+            color: white !important;
+            border-radius: 12px !important;
+        }
+
+        .input-glass:focus {
+            border-color: var(--primary) !important;
+            box-shadow: 0 0 15px var(--primary-glow) !important;
+        }
+
+        .btn-primary-os {
+            background: var(--primary);
+            box-shadow: 0 8px 15px var(--primary-glow);
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary-os:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.1);
+        }
+
+        .photo-grid-img {
+            transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .group:hover .photo-grid-img {
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+<body class="p-4 md:p-10">
+
+    <div class="bg-system-image"></div>
+    <div class="mesh-gradient-overlay"></div>
+
+    <div class="max-w-6xl mx-auto space-y-10">
+        
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+            <div>
+                <a href="{% url 'coordinator_dashboard' %}" class="btn-glass-nav inline-flex items-center gap-2">
+                    <i class="fa-solid fa-arrow-left"></i>
+                    <span>Dashboard</span>
+                </a>
+            </div>
+            <div class="text-right">
+                <h1 class="text-3xl font-extrabold tracking-tight">Media Vault</h1>
+                <p class="text-white/40 text-sm">Manage Event Assets & Archives</p>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            
+            <div class="lg:col-span-5 space-y-6">
+                
+                <div class="glass-card p-8">
+                    <div class="flex items-center gap-3 mb-6">
+                        <div class="w-10 h-10 bg-indigo-500 rounded-lg flex items-center justify-center shadow-lg shadow-indigo-500/30">
+                            <i class="fa-solid fa-camera"></i>
+                        </div>
+                        <h2 class="text-xl font-bold">Event Broadcast</h2>
+                    </div>
+
+                    <form method="POST" enctype="multipart/form-data" class="space-y-4">
+                        {% csrf_token %}
+                        <input type="hidden" name="upload_type" value="event_photo">
+
+                        <div>
+                            <label class="text-[10px] uppercase tracking-widest text-indigo-400 font-bold mb-2 block">Image Title</label>
+                            <input type="text" name="title" placeholder="e.g. Finals Victory" required
+                                class="input-glass w-full px-4 py-3 outline-none transition-all text-sm">
+                        </div>
+
+                        <div>
+                            <label class="text-[10px] uppercase tracking-widest text-indigo-400 font-bold mb-2 block">Link to Event</label>
+                            <select name="event" required
+                                class="input-glass w-full px-4 py-3 outline-none cursor-pointer text-sm appearance-none">
+                                <option value="" disabled selected>Select active hub event...</option>
+                                {% for event in events %}
+                                    <option value="{{ event.id }}" class="bg-slate-900">{{ event.title }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="text-[10px] uppercase tracking-widest text-indigo-400 font-bold mb-2 block">Source File</label>
+                            <input type="file" name="image" required
+                                class="block w-full text-xs text-white/50 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-bold file:bg-indigo-500/10 file:text-indigo-400 hover:file:bg-indigo-500/20 transition-all cursor-pointer">
+                        </div>
+
+                        <button type="submit" class="btn-primary-os w-full text-white font-bold py-4 rounded-xl mt-4 text-sm uppercase tracking-wider">
+                            Upload to Gallery
+                        </button>
+                    </form>
+                </div>
+
+                <div class="glass-card p-6 border-dashed border-white/20">
+                    <h3 class="text-sm font-bold text-white/70 mb-4 flex items-center gap-2">
+                        <i class="fa-solid fa-box-archive text-indigo-400"></i>
+                        Quick Archive <span class="text-[9px] bg-white/10 px-2 py-0.5 rounded text-white/40 uppercase">No Event Required</span>
+                    </h3>
+
+                    <form method="POST" enctype="multipart/form-data" class="space-y-4">
+                        {% csrf_token %}
+                        <input type="hidden" name="upload_type" value="old_photo">
+
+                        <div class="flex flex-col sm:flex-row gap-3">
+                            <input type="text" name="title" placeholder="Archive Name" required
+                                class="input-glass flex-1 px-4 py-2 text-xs outline-none">
+                            
+                            <label class="bg-white/5 hover:bg-white/10 border border-white/10 px-4 py-2 rounded-xl text-xs font-bold cursor-pointer transition-all flex items-center justify-center">
+                                <span>Browse</span>
+                                <input type="file" name="image" required class="hidden">
+                            </label>
+                        </div>
+
+                        <button type="submit" class="w-full bg-white/5 hover:bg-white/10 text-white text-[10px] font-extrabold py-3 rounded-xl transition uppercase tracking-widest border border-white/5">
+                            Commit to Archive
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="lg:col-span-7">
+                <div class="glass-card p-8 h-full">
+                    <div class="flex justify-between items-center mb-8">
+                        <h3 class="text-xl font-bold">Recent Uploads</h3>
+                        <span class="text-[10px] text-white/30 uppercase tracking-tighter">Authorized Assets Only</span>
+                    </div>
+
+                    <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+                        {% for photo in photos %}
+                        <div class="relative group overflow-hidden rounded-xl bg-black/40 border border-white/5">
+                            <img src="{{ photo.image.url }}" 
+                                 class="photo-grid-img w-full h-40 object-cover opacity-80 group-hover:opacity-100 transition-all">
+
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity p-3 flex flex-col justify-end">
+                                <p class="text-[10px] font-bold truncate">{{ photo.title }}</p>
+                                
+                                <form action="{% url 'delete_photo' photo.id %}" method="POST" class="mt-2">
+                                    {% csrf_token %}
+                                    <button type="submit" class="w-full py-1.5 bg-red-500/80 hover:bg-red-500 text-white text-[9px] font-bold rounded-lg transition-all">
+                                        REMOVE ASSET
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                        {% empty %}
+                        <div class="col-span-full py-20 text-center">
+                            <i class="fa-solid fa-images text-white/10 text-5xl mb-4"></i>
+                            <p class="text-white/20 font-bold uppercase tracking-widest text-xs">Vault Empty</p>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="text-center">
+            <p class="text-[10px] text-white/20 uppercase tracking-[0.3em] font-bold">
+                CampusHub OS • Digital Asset Management • 2026
+            </p>
+        </div>
+    </div>
+
+</body>
+</html>

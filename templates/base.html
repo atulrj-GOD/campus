@@ -1,0 +1,203 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Campus Hub{% endblock %}</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --sidebar-bg: #0f172a;
+            --main-bg: #f8fafc;
+            --glass: rgba(255, 255, 255, 0.8);
+            --border: rgba(226, 232, 240, 0.8);
+            --text-dark: #1e293b;
+            --text-muted: #64748b;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--main-bg);
+            color: var(--text-dark);
+            margin: 0;
+        }
+
+        /* --- Global Scrollbar --- */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+
+        /* --- Sidebar Navigation --- */
+        .sidebar {
+            width: 280px;
+            height: 100vh;
+            background: var(--sidebar-bg);
+            position: fixed;
+            padding: 2rem 1.25rem;
+            z-index: 1050;
+        }
+
+        .nav-brand {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: white;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            margin-bottom: 3rem;
+            letter-spacing: -1px;
+        }
+
+        .nav-brand i { color: var(--primary); margin-right: 12px; }
+
+        .nav-group-label {
+            color: var(--text-muted);
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin: 1.5rem 0 0.75rem 1rem;
+        }
+
+        .nav-link-custom {
+            display: flex;
+            align-items: center;
+            padding: 12px 16px;
+            color: #94a3b8;
+            text-decoration: none;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: all 0.2s ease;
+            margin-bottom: 4px;
+        }
+
+        .nav-link-custom i { width: 28px; font-size: 1.1rem; }
+        .nav-link-custom:hover { background: rgba(255,255,255,0.05); color: white; }
+        .nav-link-custom.active { background: var(--primary); color: white; box-shadow: 0 10px 15px -3px rgba(99, 102, 241, 0.3); }
+
+        /* --- Top Navigation --- */
+        .main-container { margin-left: 280px; min-height: 100vh; }
+
+        .header-top {
+            background: var(--glass);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border);
+            padding: 1rem 3rem;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .content-area { padding: 2.5rem 3rem; }
+
+        /* --- Components --- */
+        .stat-card {
+            background: white;
+            border-radius: 24px;
+            padding: 1.75rem;
+            border: 1px solid var(--border);
+            transition: transform 0.3s;
+        }
+        .stat-card:hover { transform: translateY(-5px); }
+
+        .icon-box {
+            width: 50px; height: 50px;
+            border-radius: 14px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.25rem;
+        }
+
+        .btn-primary-custom {
+            background: var(--primary);
+            border: none;
+            border-radius: 12px;
+            padding: 10px 24px;
+            font-weight: 700;
+            color: white;
+            transition: 0.3s;
+        }
+        .btn-primary-custom:hover { background: var(--primary-dark); transform: scale(1.02); }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+<aside class="sidebar">
+    <a href="{% url 'home' %}" class="nav-brand">
+        <i class="fa-solid fa-bolt"></i> <span>CampusHub</span>
+    </a>
+    
+    <div class="nav-group-label">General</div>
+    <a href="{% url 'home' %}" class="nav-link-custom"><i class="fa-solid fa-house"></i> <span>Portal Home</span></a>
+    
+    {% if user.role == 'admin' %}
+        <div class="nav-group-label">Administration</div>
+        <a href="{% url 'admin_dashboard' %}" class="nav-link-custom {% if request.resolver_match.url_name == 'admin_dashboard' %}active{% endif %}">
+            <i class="fa-solid fa-gauge-high"></i> <span>Control Center</span>
+        </a>
+        <a href="{% url 'create_club' %}" class="nav-link-custom"><i class="fa-solid fa-plus"></i> <span>Create Club</span></a>
+    {% endif %}
+
+    {% if user.role == 'coordinator' %}
+        <div class="nav-group-label">Management</div>
+        <a href="{% url 'coordinator_dashboard' %}" class="nav-link-custom {% if request.resolver_match.url_name == 'coordinator_dashboard' %}active{% endif %}">
+            <i class="fa-solid fa-chart-line"></i> <span>Executive Dash</span>
+        </a>
+        <a href="{% url 'create_event' %}" class="nav-link-custom"><i class="fa-solid fa-calendar-plus"></i> <span>Post Event</span></a>
+    {% endif %}
+
+    {% if user.role == 'student' %}
+        <div class="nav-group-label">Student</div>
+        <a href="{% url 'student_dashboard' %}" class="nav-link-custom {% if request.resolver_match.url_name == 'student_dashboard' %}active{% endif %}">
+            <i class="fa-solid fa-shapes"></i> <span>My Hub</span>
+        </a>
+        <a href="{% url 'clubs' %}" class="nav-link-custom"><i class="fa-solid fa-layer-group"></i> <span>Explore Clubs</span></a>
+    {% endif %}
+
+    <div style="position: absolute; bottom: 30px; left: 1.25rem; right: 1.25rem;">
+        <a href="{% url 'logout' %}" class="nav-link-custom text-danger bg-danger bg-opacity-10">
+            <i class="fa-solid fa-power-off"></i> <span>Logout</span>
+        </a>
+    </div>
+</aside>
+
+<div class="main-container">
+    <header class="header-top">
+        <h5 class="fw-800 mb-0">{% block page_title %}Dashboard{% endblock %}</h5>
+        <div class="d-flex align-items-center gap-3">
+            <div class="text-end d-none d-md-block">
+                <p class="mb-0 fw-bold small">{{ user.full_name|default:user.username }}</p>
+                <span class="badge bg-primary bg-opacity-10 text-primary" style="font-size: 0.65rem;">{{ user.role|upper }}</span>
+            </div>
+            <img src="{% if user.profile_picture %}{{ user.profile_picture.url }}{% else %}https://ui-avatars.com/api/?name={{ user.username }}&background=6366f1&color=fff{% endif %}" class="rounded-pill border p-1" width="45">
+        </div>
+    </header>
+
+    <div class="content-area">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show border-0 rounded-4 shadow-sm mb-4">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+        
+        {% block content %}{% endblock %}
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

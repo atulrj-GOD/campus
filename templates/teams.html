@@ -1,0 +1,7 @@
+{% for team in teams %}
+<div>
+    <h3>{{ team.name }}</h3>
+
+    <a href="{% url 'join_team' team.id %}">Join Team</a>
+</div>
+{% endfor %}

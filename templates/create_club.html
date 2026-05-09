@@ -1,0 +1,197 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create New Club| CampusHub OS</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+
+    <style>
+        :root {
+            --primary: #6366f1;
+            --dark: #020617;
+            --glass: rgba(15, 23, 42, 0.85);
+            --border: rgba(255, 255, 255, 0.1);
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--dark);
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0;
+        }
+
+        .bg-system-image {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -2;
+            background: url("{% static 'images/homee.jpg' %}") no-repeat center center;
+            background-size: cover;
+            filter: brightness(0.2);
+        }
+
+        .home-nav-btn {
+            position: fixed;
+            top: 30px;
+            right: 30px;
+            z-index: 100;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 12px;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+        }
+
+        .create-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border);
+            border-radius: 32px;
+            padding: 3rem;
+            width: 100%;
+            max-width: 550px;
+        }
+
+        .form-label {
+            font-weight: 700;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+
+        .form-control, .form-select {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            color: white;
+            padding: 12px 15px;
+        }
+
+        .form-select option {
+            background: var(--dark);
+            color: white;
+        }
+
+        .btn-create {
+            background: var(--primary);
+            color: white;
+            border-radius: 14px;
+            padding: 14px;
+            font-weight: 800;
+            width: 100%;
+        }
+
+        .btn-back {
+            background: rgba(255, 255, 255, 0.05);
+            color: white;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 14px 25px;
+            text-decoration: none;
+        }
+
+        .alert-custom {
+            background: rgba(255, 0, 0, 0.1);
+            border: 1px solid rgba(255, 0, 0, 0.3);
+            color: #ff6b6b;
+            padding: 12px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            text-align: center;
+            font-weight: 600;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="bg-system-image"></div>
+
+<a href="{% url 'home' %}" class="home-nav-btn">
+    <i class="fa-solid fa-house me-2"></i> Dashboard
+</a>
+
+<div class="create-card">
+
+    <div class="text-center mb-4">
+        <h2 class="fw-800">Create Club</h2>
+        <p class="text-white-50">Initialize a new campus community</p>
+    </div>
+
+    <!-- 🔴 ERROR MESSAGE -->
+    {% if error %}
+        <div class="alert-custom">
+            {{ error }}
+        </div>
+    {% endif %}
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <div class="mb-3">
+            <label class="form-label">Club Name</label>
+            <input type="text" name="name" class="form-control" minlength="3" required>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Description</label>
+            <textarea name="description" class="form-control" rows="4" minlength="10" required></textarea>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Club Type</label>
+            <select name="club_type" class="form-select" required>
+                <option value="" disabled selected>-- Select Club Type --</option>
+                <option value="sports">Sports</option>
+                <option value="arts">Arts</option>
+            </select>
+        </div>
+
+        <div class="mb-4">
+            <label class="form-label">Assign Coordinator</label>
+            <select name="coordinator" class="form-select">
+
+                <option value="">-- Optional (Vacant) --</option>
+
+                {% if coordinators %}
+                    {% for coordinator in coordinators %}
+                        <option value="{{ coordinator.id }}">
+                            {{ coordinator.username }}
+                        </option>
+                    {% endfor %}
+                {% else %}
+                    <option disabled>No available coordinators</option>
+                {% endif %}
+
+            </select>
+        </div>
+
+        <div class="d-flex gap-3">
+            <a href="{% url 'admin_dashboard' %}" class="btn-back">
+                <i class="fa-solid fa-arrow-left"></i>
+            </a>
+            <button type="submit" class="btn-create">
+                Initialize Hub
+            </button>
+        </div>
+
+    </form>
+    
+</div>
+
+</body>
+</html>

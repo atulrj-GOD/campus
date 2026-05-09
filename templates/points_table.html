@@ -1,0 +1,212 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Live Standings | CampusHub OS</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --dark: #020617;
+            --glass: rgba(255, 255, 255, 0.03);
+            --border: rgba(255, 255, 255, 0.1);
+            --news-red: #ef4444;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--dark);
+            color: #fff;
+            background-image: radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.15) 0px, transparent 50%);
+            min-height: 100vh;
+        }
+
+        .glass-card {
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+        }
+
+        /* --- News Ticker Styles --- */
+        .news-bar {
+            background: var(--news-red);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 12px;
+            font-weight: 800;
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            box-shadow: 0 0 20px rgba(239, 68, 68, 0.3);
+            animation: pulse-red 2s infinite;
+        }
+
+        @keyframes pulse-red {
+            0% { opacity: 1; }
+            50% { opacity: 0.8; }
+            100% { opacity: 1; }
+        }
+
+        /* Rank Medal Styling */
+        .rank-badge {
+            width: 32px; height: 32px;
+            display: flex; align-items: center; justify-content: center;
+            border-radius: 50%; font-weight: 800;
+        }
+        .gold { background: #ffd700; color: #000; box-shadow: 0 0 15px rgba(255, 215, 0, 0.4); }
+        .silver { background: #c0c0c0; color: #000; }
+        .bronze { background: #cd7f32; color: #fff; }
+
+        .btn-action {
+            border-radius: 12px;
+            font-weight: 700;
+            padding: 8px 20px;
+            transition: 0.3s;
+        }
+
+        .event-ended-overlay {
+            position: relative;
+        }
+        
+        /* If event is ended, slightly fade the card and show a stamp */
+        .status-stamp {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            transform: rotate(15deg);
+            border: 3px solid #10b981;
+            color: #10b981;
+            padding: 5px 15px;
+            font-weight: 900;
+            border-radius: 8px;
+            opacity: 0.8;
+            z-index: 10;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container py-5">
+    <div class="mb-4">
+        <a href="{% url 'coordinator_dashboard' %}" class="btn btn-sm btn-outline-light rounded-pill px-4">
+            <i class="fa-solid fa-chevron-left me-2"></i> Back to Console
+        </a>
+    </div>
+
+    <div class="news-bar mb-4">
+        <i class="fa-solid fa-satellite-dish me-3"></i>
+        <span>Live Feed: 
+            {% if table %}
+                {{ table.0.team.name }} is currently leading the {{ event.get_event_type_display }} hub.
+            {% else %}
+                Awaiting official results from the Hub Coordinator...
+            {% endif %}
+        </span>
+    </div>
+
+    <div class="glass-card p-4 event-ended-overlay">
+        {% if event.is_completed %}
+            <div class="status-stamp text-uppercase small">Event Finalized</div>
+        {% endif %}
+        
+        <div class="d-flex justify-content-between align-items-center mb-4 border-bottom border-white border-opacity-10 pb-4">
+            <div>
+                <h2 class="fw-800 text-white mb-0">
+                    <i class="fa-solid fa-ranking-star text-primary me-2"></i> Standings Hub
+                </h2>
+                <p class="text-white-50 small mb-0">{{ event.title|upper }}</p>
+            </div>
+
+            <div class="d-flex gap-2">
+                {% if request.user.role == 'coordinator' or request.user.is_staff %}
+                    <form method="POST" action="{% url 'toggle_leaderboard' event.id %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-action {% if event.is_leaderboard_visible %}btn-success{% else %}btn-outline-warning{% endif %}">
+                            <i class="fa-solid {% if event.is_leaderboard_visible %}fa-globe{% else %}fa-lock{% endif %} me-2"></i>
+                            {% if event.is_leaderboard_visible %}LIVE ON HOME{% else %}INTERNAL DRAFT{% endif %}
+                        </button>
+                    </form>
+
+                    <a href="{% url 'admin_manual_points' event.id %}" class="btn btn-action btn-primary">
+                        <i class="fa-solid fa-pen-to-square me-2"></i> EDIT MARKS
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-dark table-hover align-middle">
+                <thead>
+                    <tr class="text-white-50 small">
+                        <th>POS</th>
+                        <th>PARTICIPANT / TEAM</th>
+                        {% if event.event_type == 'sports' %}
+                            <th class="text-center">WINS</th>
+                            <th class="text-center">DRAWS</th>
+                            <th class="text-center">LOSSES</th>
+                        {% endif %}
+                        <th class="text-end pe-4">TOTAL {% if event.event_type == 'arts' %}MARKS{% else %}POINTS{% endif %}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for entry in table %}
+                    <tr>
+                        <td>
+                            <div class="rank-badge {% if forloop.counter == 1 %}gold{% elif forloop.counter == 2 %}silver{% elif forloop.counter == 3 %}bronze{% endif %}">
+                                {{ forloop.counter }}
+                            </div>
+                        </td>
+                        <td>
+                            <div class="d-flex align-items-center gap-3">
+                                <img src="https://ui-avatars.com/api/?name={{ entry.team.name }}&background=6366f1&color=fff" class="rounded-circle" width="35">
+                                <div>
+                                    <span class="fw-bold d-block">{{ entry.team.name }}</span>
+                                    {% if event.event_type == 'sports' %}
+                                    <div class="progress mt-1" style="height: 4px; width: 60px;">
+                                        <div class="progress-bar bg-success" style="width: {% widthratio entry.wins entry.matches_played 100 %}%"></div>
+                                    </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </td>
+                        {% if event.event_type == 'sports' %}
+                            <td class="text-center text-success fw-bold">{{ entry.wins }}</td>
+                            <td class="text-center text-white-50">{{ entry.draws }}</td>
+                            <td class="text-center text-danger opacity-75">{{ entry.losses }}</td>
+                        {% endif %}
+                        <td class="text-end pe-4 fw-800 fs-4 text-primary">
+                            {{ entry.points }}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center py-5 text-white-50">
+                            <i class="fa-solid fa-hourglass-start d-block fs-1 mb-3 opacity-25"></i>
+                            Fixtures generated. Awaiting match outcomes...
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    {% if not event.is_completed and request.user.role == 'coordinator' %}
+    <div class="mt-5 text-center">
+        <form method="POST" action="{% url 'finalize_event' event.id %}" onsubmit="return confirm('Archive this event? This will lock the leaderboard permanently.')">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-outline-danger rounded-pill px-5">
+                <i class="fa-solid fa-flag-checkered me-2"></i> END EVENT & ARCHIVE
+            </button>
+        </form>
+    </div>
+    {% endif %}
+</div>
+
+</body>
+</html>

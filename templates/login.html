@@ -1,0 +1,306 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Secure Access | CampusHub OS</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-glow: rgba(99, 102, 241, 0.6);
+            --secondary: #a855f7;
+            --dark: #020617;
+            --glass: rgba(15, 23, 42, 0.85);
+            --border: rgba(255, 255, 255, 0.1);
+            --transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--dark);
+            color: #fff;
+            overflow-x: hidden;
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ===== PROFESSIONAL BACKGROUND SYSTEM ===== */
+        .bg-system-image {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -3;
+            background: url("{% static 'images/homee.jpg' %}") no-repeat center center;
+            background-size: cover;
+            background-attachment: fixed;
+            filter: brightness(0.25) saturate(0.7);
+        }
+
+        .mesh-gradient-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -2;
+            background: radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.15) 0px, transparent 50%);
+            backdrop-filter: blur(15px);
+        }
+
+        /* ===== UNIFIED HEADER (Home Style) ===== */
+        .navbar {
+            padding: 20px 0;
+            transition: var(--transition);
+            z-index: 1050;
+            background: var(--glass);
+            backdrop-filter: blur(25px);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .navbar-brand {
+            font-weight: 800;
+            font-size: 1.5rem;
+            letter-spacing: -0.5px;
+            display: inline-block;
+            background: linear-gradient(135deg, #ffffff 30%, var(--primary) 100%);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .logo-box {
+            background: var(--primary);
+            width: 35px; height: 35px;
+            border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            margin-right: 12px;
+            box-shadow: 0 0 15px var(--primary-glow);
+            color: white;
+        }
+
+        /* ===== LOGIN WRAPPER & CARD ===== */
+        .login-wrapper {
+            flex-grow: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding-top: 120px; 
+            padding-bottom: 60px;
+        }
+
+        .login-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(30px);
+            border: 1px solid var(--border);
+            border-radius: 32px;
+            padding: 3.5rem;
+            box-shadow: 0 40px 100px rgba(0, 0, 0, 0.5);
+            width: 100%;
+            max-width: 480px;
+            position: relative;
+        }
+
+        .login-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 50%; transform: translateX(-50%);
+            width: 40%; height: 4px;
+            background: var(--primary);
+            border-radius: 0 0 10px 10px;
+            box-shadow: 0 0 20px var(--primary-glow);
+        }
+
+        /* NEW: Card Home Link Style */
+        .card-home-link {
+            position: absolute;
+            top: 25px;
+            right: 25px;
+            color: rgba(255,255,255,0.3);
+            transition: var(--transition);
+            font-size: 0.9rem;
+        }
+        .card-home-link:hover {
+            color: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        /* ===== FORM UI ===== */
+        .form-label {
+            font-size: 0.75rem;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+
+        .input-group-text {
+            background: rgba(255, 255, 255, 0.05) !important;
+            border: 1px solid var(--border) !important;
+            border-right: none !important;
+            color: rgba(255,255,255,0.5);
+            border-radius: 14px 0 0 14px;
+        }
+
+        #cursor-dot {
+            transform: translate(-50%, -50%); 
+            mix-blend-mode: difference; 
+        }
+
+        .cursor-hover {
+            transform: translate(-50%, -50%) scale(2) !important;
+            background-color: rgba(99, 102, 241, 0.3);
+            border-color: transparent !important;
+        }
+
+        .form-control {
+            background: rgba(255, 255, 255, 0.05) !important;
+            border: 1px solid var(--border) !important;
+            color: #fff !important;
+            padding: 14px 18px;
+            transition: var(--transition);
+        }
+
+        .form-control.border-start-0 {
+            border-left: none !important;
+            border-radius: 0 14px 14px 0;
+        }
+
+        .form-control:focus {
+            border-color: var(--primary) !important;
+            box-shadow: 0 0 20px var(--primary-glow);
+            transform: translateY(-2px);
+        }
+
+        .btn-login {
+            background: var(--primary);
+            color: white !important;
+            border: none;
+            border-radius: 16px;
+            padding: 16px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: var(--transition);
+            box-shadow: 0 10px 30px var(--primary-glow);
+        }
+
+        .btn-login:hover {
+            transform: translateY(-4px);
+            background: var(--secondary);
+            box-shadow: 0 15px 40px rgba(168, 85, 247, 0.4);
+        }
+
+        .divider {
+            height: 1px;
+            background: linear-gradient(to right, transparent, var(--border), transparent);
+            margin: 30px 0;
+        }
+
+        /* ===== UNIFIED FOOTER ===== */
+        .footer {
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            padding: 30px 0;
+            border-top: 1px solid var(--border);
+            z-index: 10;
+        }
+    </style>
+</head>
+<body>
+    <div id="cursor-dot" class="hidden md:block fixed top-0 left-0 w-8 h-8 border-2 border-indigo-500 rounded-full pointer-events-none z-[9999] transition-transform duration-100 ease-out"></div>
+
+    <div class="bg-system-image"></div>
+    <div class="mesh-gradient-overlay"></div>
+
+    <nav class="navbar navbar-expand-lg fixed-top">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center text-decoration-none" href="{% url 'home' %}">
+                <div class="logo-box"><i class="fa-solid fa-bolt-lightning"></i></div>
+                CampusHub
+            </a>
+        </div>
+    </nav>
+
+    <div class="login-wrapper">
+        <div class="container d-flex justify-content-center">
+            <div class="login-card" data-aos="zoom-in">
+                <a href="{% url 'home' %}" class="card-home-link" title="Return to Base">
+                    <i class="fa-solid fa-house-chimney"></i>
+                </a>
+
+                <div class="text-center mb-5">
+                    <h2 class="fw-extrabold text-white mb-2">Login to CampusHub</h2>
+                    <p class="text-white-50 small">MBITS Hub</p>
+                </div>
+
+                {% if error %}
+                <div class="alert bg-danger bg-opacity-10 text-danger border-0 rounded-4 mb-4 small fw-bold text-center">
+                    <i class="fa-solid fa-shield-halved me-2"></i> {{ error }}
+                </div>
+                {% endif %}
+
+                <form method="POST">
+                    {% csrf_token %}
+                    
+                    <div class="mb-3">
+                        <label class="form-label opacity-75 small fw-bold">Username</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fa-solid fa-user-shield"></i></span>
+                            <input type="text" name="username" class="form-control border-start-0" placeholder="Username" required>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label opacity-75 small fw-bold">Password</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fa-solid fa-key"></i></span>
+                            <input type="password" name="password" class="form-control border-start-0" placeholder="••••••••" required>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-login w-100">
+                        Authenticate <i class="fa-solid fa-right-to-bracket ms-2"></i>
+                    </button>
+                </form>
+
+                <div class="divider"></div>
+
+                <div class="text-center">
+                    <p class="text-white-50 small mb-2">New to the CampusHub?</p>
+                    <a href="{% url 'register' %}" class="text-primary fw-bold text-decoration-none small">
+                        Initialize Student Registration <i class="fa-solid fa-arrow-right-long ms-1"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="container text-center">
+            <p class="text-white-50 small mb-0">&copy; 2026 MBITS Performance OS &bull; Architecture Ananthakrishanan</p>
+        </div>
+    </footer>
+
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        AOS.init({ duration: 800 });
+
+        // CURSOR LOGIC
+        const dot = document.getElementById('cursor-dot');
+        window.addEventListener('mousemove', (e) => {
+            dot.style.left = e.clientX + 'px';
+            dot.style.top = e.clientY + 'px';
+        });
+
+        const interactives = document.querySelectorAll('a, button, input');
+        interactives.forEach(el => {
+            el.addEventListener('mouseenter', () => dot.classList.add('cursor-hover'));
+            el.addEventListener('mouseleave', () => dot.classList.remove('cursor-hover'));
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,286 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Join the Elite | CampusHub Registration</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-glow: rgba(99, 102, 241, 0.6);
+            --secondary: #a855f7;
+            --dark: #020617;
+            --glass: rgba(15, 23, 42, 0.9);
+            --border: rgba(255, 255, 255, 0.1);
+            --transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--dark);
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .bg-system-image {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -3;
+            background: url("{% static 'images/homee.jpg' %}") no-repeat center center;
+            background-size: cover;
+            filter: brightness(0.25);
+        }
+
+        .mesh-gradient-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -2;
+            background: radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.15) 0px, transparent 50%);
+            backdrop-filter: blur(15px);
+        }
+
+        .navbar {
+            background: var(--glass);
+            backdrop-filter: blur(25px);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .register-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(30px);
+            border: 1px solid var(--border);
+            border-radius: 32px;
+            padding: clamp(2rem, 5vw, 3.5rem);
+            margin: 120px 0 80px;
+            position: relative; /* Needed for the absolute back button */
+        }
+
+        .form-control, .form-select {
+            background: rgba(255, 255, 255, 0.05) !important;
+            border: 1px solid var(--border) !important;
+            color: #fff !important;
+            border-radius: 14px;
+        }
+
+        .btn-submit {
+            background: var(--primary);
+            color: white;
+            border-radius: 16px;
+            padding: 16px;
+            font-weight: 800;
+            box-shadow: 0 10px 30px var(--primary-glow);
+        }
+
+        .section-tag {
+            font-size: 0.7rem;
+            color: var(--primary);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 25px;
+            display: block;
+        }
+
+        /* Hover effect for back links */
+        .back-link {
+            transition: var(--transition);
+            opacity: 0.6;
+            font-weight: 600;
+        }
+        .back-link:hover {
+            opacity: 1;
+            color: var(--primary) !important;
+            transform: translateX(-3px);
+        }
+
+        select option, select optgroup {
+            background-color: #0f172a !important;
+            color: #fff !important;
+            padding: 10px;
+        }
+
+        .form-select:focus {
+            background-color: rgba(255, 255, 255, 0.1) !important;
+            box-shadow: 0 0 0 0.25rem var(--primary-glow);
+            border-color: var(--primary) !important;
+        }
+
+        select:invalid, select option[value=""] {
+            color: rgba(255, 255, 255, 0.5) !important;
+        }
+    </style>
+</head>
+<script src="{% static 'images/custom-cursor.js' %}"></script>
+<body>
+
+    <div class="bg-system-image"></div>
+    <div class="mesh-gradient-overlay"></div>
+
+    <nav class="navbar navbar-expand-lg fixed-top">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center text-white fw-bold text-decoration-none" href="{% url 'home' %}">
+                <div style="background: var(--primary); width: 35px; height: 35px; border-radius: 10px; display: flex; align-items: center; justify-content: center; margin-right: 12px;">
+                    <i class="fa-solid fa-bolt-lightning"></i>
+                </div>
+                CampusHub
+            </a>
+        </div>
+    </nav>
+
+    <div class="container flex-grow-1">
+        <div class="row justify-content-center">
+            <div class="col-xl-10 col-lg-11" data-aos="fade-up">
+                
+                <div class="register-card">
+                    <div class="position-absolute top-0 end-0 mt-4 me-4">
+                        <a href="{% url 'home' %}" class="text-white text-decoration-none small back-link d-flex align-items-center gap-2">
+                            <i class="fa-solid fa-arrow-left"></i> <span>Return to Home</span>
+                        </a>
+                    </div>
+
+                    <div class="text-center mb-5">
+                        <h2 class="fw-bold display-6 mb-2">Initialize Account</h2>
+                        <p class="text-white-50">Join the MBITS Performance Hub.</p>
+                    </div>
+
+                    {% if error %}
+                    <div class="alert bg-danger bg-opacity-10 text-danger border-0 rounded-4 mb-4 fw-bold">
+                        <i class="fa-solid fa-triangle-exclamation me-2"></i> {{ error }}
+                    </div>
+                    {% endif %}
+
+                    <form method="POST" enctype="multipart/form-data" id="registrationForm">
+                        {% csrf_token %}
+                        
+                        <div class="row g-4">
+                            <div class="col-md-6">
+                                <span class="section-tag"><i class="fa-solid fa-user me-2"></i>01. Personal Identity</span>
+                                <div class="mb-3">
+                                    <label class="form-label small fw-bold">Full Legal Name</label>
+                                    <input type="text" name="full_name" class="form-control" value="{{ prev_data.full_name }}" placeholder="Atul Joseph" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label small fw-bold">System Username</label>
+                                    <input type="text" name="username" class="form-control" value="{{ prev_data.username }}" placeholder="atul_26" required>
+                                </div>
+                                
+                                <div class="row g-3 mb-3">
+                                    <div class="col-6">
+                                        <label class="form-label small fw-bold">Reg. Number</label>
+                                        <input type="text" name="register_number" class="form-control" value="{{ prev_data.register_number }}" placeholder="MBITS..." required>
+                                    </div>
+                                    <div class="col-6">
+                                        <label class="form-label small fw-bold">Gender</label>
+                                        <select name="gender" class="form-select" required>
+                                            <option value="" disabled {% if not prev_data.gender %}selected{% endif %}>Choose</option>
+                                            <option value="Male" {% if prev_data.gender == 'Male' %}selected{% endif %}>Male</option>
+                                            <option value="Female" {% if prev_data.gender == 'Female' %}selected{% endif %}>Female</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label small fw-bold">Email Address</label>
+                                    <input type="email" name="email" id="emailInput" class="form-control" value="{{ prev_data.email }}" placeholder="name@gmail.com" required>
+                                    <div id="emailWarning" class="text-warning small mt-2 d-none">Checking database...</div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <span class="section-tag"><i class="fa-solid fa-graduation-cap me-2"></i>02. Academic Credentials</span>
+                                <div class="mb-3">
+                                    <label class="form-label opacity-75 small fw-bold">Department</label>
+                                    <select name="department" class="form-select" required>
+                                        <option value="" disabled {% if not prev_data.department %}selected{% endif %}>Select Department</option>
+                                        
+                                        <optgroup label="Technology">
+                                            <option value="BCA" {% if prev_data.department == 'BCA' %}selected{% endif %}>BCA</option>
+                                            <option value="MCA" {% if prev_data.department == 'MCA' %}selected{% endif %}>MCA</option>
+                                            <option value="CSE" {% if prev_data.department == 'CSE' %}selected{% endif %}>Computer Engineering</option>
+                                        </optgroup>
+                                        
+                                        <optgroup label="Core">
+                                            <option value="MECH" {% if prev_data.department == 'MECH' %}selected{% endif %}>Mechanical</option>
+                                            <option value="CIVIL" {% if prev_data.department == 'CIVIL' %}selected{% endif %}>Civil</option>
+                                        </optgroup>
+                                    </select>
+                                </div>
+                                <div class="row g-3 mb-3">
+                                    <div class="col-6">
+                                        <label class="form-label small fw-bold">Year</label>
+                                        <input type="number" name="year" class="form-control" value="{{ prev_data.year }}" min="1" max="4" required>
+                                    </div>
+                                    <div class="col-6">
+                                        <label class="form-label small fw-bold">Semester</label>
+                                        <input type="number" name="semester" class="form-control" value="{{ prev_data.semester }}" min="1" max="8" required>
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label small fw-bold">Password (Strong Required)</label>
+                                    <input type="password" name="password" id="pass" class="form-control" required>
+                                    <div class="progress mt-2" style="height: 5px; background: rgba(255,255,255,0.1);">
+                                        <div id="strengthBar" class="progress-bar" role="progressbar" style="width: 0%"></div>
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label small fw-bold">Verify Password</label>
+                                    <input type="password" name="confirm_password" id="cPass" class="form-control" required>
+                                    <div id="passwordError" class="text-danger small mt-2 d-none">Passwords do not match.</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-submit w-100 mt-5">
+                            Launch Registration <i class="fa-solid fa-chevron-right ms-2"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="mt-auto py-4 text-center border-top border-white border-opacity-10 bg-black bg-opacity-30">
+        <p class="text-white-50 small mb-0">&copy; 2026 CampusHub &bull; Piravom Kerala</p>
+    </footer>
+
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script>
+        AOS.init({ duration: 1000 });
+
+        const pass = document.getElementById('pass');
+        const cPass = document.getElementById('cPass');
+        const sBar = document.getElementById('strengthBar');
+        const form = document.getElementById('registrationForm');
+
+        pass.addEventListener('input', () => {
+            const val = pass.value;
+            let strength = 0;
+            if (val.length >= 8) strength += 25;
+            if (/[A-Z]/.test(val)) strength += 25;
+            if (/[0-9]/.test(val)) strength += 25;
+            if (/[^A-Za-z0-9]/.test(val)) strength += 25;
+
+            sBar.style.width = strength + '%';
+            sBar.className = 'progress-bar ' + (strength < 50 ? 'bg-danger' : strength < 100 ? 'bg-warning' : 'bg-success');
+        });
+
+        form.addEventListener('submit', (e) => {
+            if (pass.value !== cPass.value) {
+                e.preventDefault();
+                document.getElementById('passwordError').classList.remove('d-none');
+            }
+            if (pass.value.length < 8) {
+                e.preventDefault();
+                alert("Password security insufficient. Minimum 8 characters required.");
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,397 @@
+{% load static %}
+{% load tz %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Explore Hubs | CampusHub OS</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-glow: rgba(99, 102, 241, 0.6);
+            --secondary: #a855f7;
+            --dark: #020617;
+            --glass: rgba(15, 23, 42, 0.85);
+            --border: rgba(255, 255, 255, 0.1);
+            --transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--dark);
+            color: #fff;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* ===== UNIFIED BACKGROUND SYSTEM ===== */
+        .bg-system-image {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -3;
+            background: url("{% static 'images/homee.jpg' %}") no-repeat center center;
+            background-size: cover;
+            background-attachment: fixed;
+            filter: brightness(0.25) saturate(0.7);
+        }
+
+        .mesh-gradient-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -2;
+            background: radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.15) 0px, transparent 50%);
+            backdrop-filter: blur(15px);
+        }
+
+        /* ===== NAVIGATION ===== */
+        .navbar {
+            padding: 20px 0;
+            background: var(--glass);
+            backdrop-filter: blur(25px);
+            border-bottom: 1px solid var(--border);
+            z-index: 1050;
+        }
+
+        .navbar-brand {
+            font-weight: 800;
+            font-size: 1.5rem;
+            letter-spacing: -1px;
+            color: #fff !important;
+        }
+
+        .logo-box {
+            background: var(--primary);
+            width: 32px; height: 32px;
+            border-radius: 8px;
+            display: flex; align-items: center; justify-content: center;
+            margin-right: 12px;
+            color: white;
+            font-size: 0.8rem;
+        }
+
+        /* ===== CLUB CARDS (OS STYLE) ===== */
+        .club-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border);
+            border-radius: 28px;
+            padding: 2.5rem;
+            height: 100%;
+            transition: var(--transition);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .club-card:hover {
+            transform: translateY(-12px);
+            border-color: var(--primary);
+            background: rgba(255, 255, 255, 0.06);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.4);
+        }
+
+        .club-icon {
+            width: 56px; height: 56px;
+            background: var(--primary);
+            border-radius: 16px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.4rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 10px 20px var(--primary-glow);
+        }
+
+        .club-name {
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            margin-bottom: 1rem;
+        }
+
+        .club-description {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 0.9rem;
+            line-height: 1.6;
+            margin-bottom: 2rem;
+        }
+
+        .coordinator-badge {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border);
+            padding: 8px 14px;
+            border-radius: 12px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: var(--primary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* ===== BUTTONS & STATES ===== */
+        .btn-join {
+            background: var(--primary);
+            color: white !important;
+            border: none;
+            border-radius: 14px;
+            padding: 12px;
+            font-weight: 800;
+            width: 100%;
+            transition: var(--transition);
+            box-shadow: 0 5px 15px var(--primary-glow);
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            letter-spacing: 1px;
+        }
+
+        .btn-outline-glass {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid var(--border);
+            color: #fff !important;
+            border-radius: 14px;
+            padding: 12px;
+            font-weight: 700;
+            width: 100%;
+            transition: 0.3s;
+            text-align: center;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-outline-glass:hover {
+            background: #fff;
+            color: var(--dark) !important;
+        }
+
+        .status-lock {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            color: rgba(255, 255, 255, 0.3);
+            border-radius: 14px;
+            padding: 12px;
+            text-align: center;
+            font-size: 0.75rem;
+            font-weight: 800;
+            letter-spacing: 1px;
+        }
+
+        .admin-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .btn-admin-sm {
+            padding: 8px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            border-radius: 10px;
+            text-transform: uppercase;
+            text-decoration: none;
+            text-align: center;
+        }
+
+        .floating-action {
+            position: fixed;
+            bottom: 40px; right: 40px;
+            z-index: 1000;
+        }
+
+        .btn-float {
+            width: 60px; height: 60px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: white;
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 15px 30px var(--primary-glow);
+            transition: var(--transition);
+            border: none;
+        }
+        .btn-glass-nav {
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(10px);
+    border: 1px solid var(--border);
+    padding: 10px 20px;
+    border-radius: 14px;
+    color: #fff;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    transition: var(--transition);
+}
+
+.btn-glass-nav:hover {
+    background: rgba(99, 102, 241, 0.1);
+    border-color: var(--primary);
+    color: var(--primary);
+    box-shadow: 0 0 20px var(--primary-glow);
+    transform: translateY(-2px);
+}
+
+.btn-glass-nav .icon-circle {
+    width: 30px;
+    height: 30px;
+    background: var(--primary);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.9rem;
+    box-shadow: 0 4px 10px rgba(99, 102, 241, 0.3);
+}
+    </style>
+</head>
+<body>
+    {% if messages %}
+<div class="container mt-3">
+    {% for message in messages %}
+        <div class="alert alert-success alert-dismissible fade show">
+            {{ message }}
+        </div>
+    {% endfor %}
+</div>
+{% endif %}
+   
+
+    <div class="bg-system-image"></div>
+    <div class="mesh-gradient-overlay"></div>
+
+    <nav class="navbar navbar-expand-lg fixed-top">
+    <div class="container">
+        <a class="navbar-brand d-flex align-items-center" href="/">
+            <div class="logo-box"><i class="fa-solid fa-layer-group"></i></div>
+            CAMPUSHUB
+        </a>
+        
+        <div class="ms-auto d-flex align-items-center gap-3">
+            <a href="{% url 'dashboard' %}" class="btn-glass-nav d-flex align-items-center gap-2">
+                <i class="fa-solid fa-arrow-left small"></i>
+                <span>Dashboard</span>
+            </a>
+            
+            {% if user.is_authenticated %}
+                <a href="{% url 'logout' %}" class="btn btn-outline-danger btn-sm rounded-pill px-3 fw-bold border-opacity-25">LOGOUT</a>
+            {% endif %}
+        </div>
+    </div>
+</nav>
+     <a href="{% url 'dashboard' %}" class="nav-link-custom active mb-4">
+    <i class="fa-solid fa-layer-group"></i> 
+    <span>Back to Dashboard</span>
+</a>
+
+    <div class="container" style="padding-top: 140px; padding-bottom: 100px;">
+        <div class="text-center mb-5" data-aos="fade-down">
+            <span class="badge rounded-pill px-3 py-2 mb-3" style="background: rgba(99,102,241,0.1); color: var(--primary); border: 1px solid var(--primary);">MBITS COMMUNITIES</span>
+            <h1 class="fw-800 display-5 mb-3">Explore Hubs</h1>
+            <p class="text-white-50 mx-auto" style="max-width: 600px;">Connect with specialized groups and elevate your campus experience.</p>
+        </div>
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert bg-primary bg-opacity-10 text-white border-0 rounded-4 mb-5 shadow-lg alert-dismissible fade show" role="alert">
+                    <i class="fa-solid fa-circle-info me-2 text-primary"></i> {{ message }}
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+        <div class="text-end opacity-40 mt-1" style="font-size: 0.6rem;">
+    {{ msg.sent_at|localtime|time:"H:i" }}
+</div>
+
+        <div class="row g-4">
+            {% for club in clubs %}
+            <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="{{ forloop.counter0 }}00">
+                <div class="club-card">
+                    <div class="club-icon">
+                        <i class="fa-solid fa-bolt"></i>
+                    </div>
+
+                    <h4 class="club-name">{{ club.name }}</h4>
+                    <p class="club-description">{{ club.description|truncatechars:120 }}</p>
+
+                    <div class="mt-auto">
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <div class="coordinator-badge">
+                                <i class="fa-solid fa-user-shield me-2 opacity-50"></i>
+                                {% if club.coordinator %}
+                                    {{ club.coordinator.username|upper }}
+                                {% else %}
+                                    <span class="text-danger opacity-50">VACANT</span>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            {% if role == "student" %}
+                                {% if club.membership_status == "approved" %}
+                                    <a href="{% url 'club_chat' club.id %}" class="btn-outline-glass">
+                                        <i class="fa-solid fa-comments me-2 text-primary"></i>Enter Club Chat
+                                    </a>
+
+                                {% elif club.membership_status == "pending" %}
+                                    <div class="p-3 rounded-3 bg-warning bg-opacity-10 border border-warning border-opacity-25 text-warning text-center small fw-bold uppercase">
+                                        <i class="fa-solid fa-clock-rotate-left me-2 animate-pulse"></i>Access Pending
+                                    </div>
+
+                                {% else %}
+                                    {% if is_already_member %}
+                                        <div class="status-lock uppercase">
+                                            <i class="fa-solid fa-lock me-2 opacity-50"></i>Hub Locked
+                                        </div>
+                                    {% else %}
+                                        <a href="{% url 'join_club' club.id %}" class="btn btn-join">
+                                            <i class="fa-solid fa-plus-circle me-2"></i>Join Hub
+                                        </a>
+                                    {% endif %}
+                                {% endif %}
+                            {% endif %}
+
+                            {% if role == "coordinator" and club.coordinator == user %}
+                                <a href="{% url 'coordinator_dashboard' %}" class="btn-outline-glass">
+                                    <i class="fa-solid fa-sliders me-2"></i>Command Center
+                                </a>
+                            {% endif %}
+
+                            {% if user.is_superuser or role == "admin" %}
+                                <div class="admin-actions">
+                                    <a href="{% url 'edit_club' club.id %}" class="btn btn-admin-sm btn-warning text-dark">
+                                        <i class="fa-solid fa-edit me-1"></i>Edit
+                                    </a>
+                                    <a href="{% url 'delete_club' club.id %}" class="btn btn-admin-sm btn-danger text-white" onclick="return confirm('Archive permanently?')">
+                                        <i class="fa-solid fa-trash me-1"></i>Delete
+                                    </a>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12 text-center py-5">
+                <h5 class="text-white-50 fw-bold">No active hubs found</h5>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <footer class="footer mt-auto py-4 border-top border-white border-opacity-10 bg-black bg-opacity-20">
+        <div class="container text-center">
+            <p class="text-white-50 small mb-0">© 2026 CampusHub OS &bull; Digital Excellence</p>
+        </div>
+    </footer>
+
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        AOS.init({ duration: 800, once: true });
+    </script>
+</body>
+</html>

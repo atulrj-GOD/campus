@@ -1,0 +1,278 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Onboard Coordinator | CampusHub OS</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-glow: rgba(99, 102, 241, 0.6);
+            --dark: #020617;
+            --glass: rgba(15, 23, 42, 0.85);
+            --border: rgba(255, 255, 255, 0.1);
+            --transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--dark);
+            color: #fff;
+            overflow-x: hidden;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* ===== UNIFIED BACKGROUND SYSTEM ===== */
+        .bg-system-image {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -3;
+            background: url("{% static 'images/homee.jpg' %}") no-repeat center center;
+            background-size: cover;
+            background-attachment: fixed;
+            filter: brightness(0.25) saturate(0.7);
+        }
+
+        .mesh-gradient-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -2;
+            background: radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.15) 0px, transparent 50%);
+            backdrop-filter: blur(15px);
+        }
+
+        /* ===== NAVIGATION ===== */
+        .btn-glass-nav {
+            position: fixed;
+            top: 40px;
+            left: 40px;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border);
+            padding: 10px 20px;
+            border-radius: 14px;
+            color: #fff;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: var(--transition);
+            z-index: 100;
+        }
+
+        .btn-glass-nav:hover {
+            background: rgba(99, 102, 241, 0.1);
+            border-color: var(--primary);
+            color: var(--primary);
+            transform: translateX(-5px);
+        }
+
+        /* ===== ONBOARDING CARD ===== */
+        .onboard-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(25px);
+            border: 1px solid var(--border);
+            border-radius: 32px;
+            padding: 3.5rem;
+            width: 100%;
+            max-width: 550px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .icon-box {
+            width: 60px; height: 60px;
+            background: var(--primary);
+            border-radius: 18px;
+            display: flex; align-items: center; justify-content: center;
+            margin: 0 auto 1.5rem;
+            box-shadow: 0 10px 20px var(--primary-glow);
+            font-size: 1.5rem;
+        }
+
+        .form-label {
+            font-weight: 700;
+            font-size: 0.75rem;
+            color: var(--primary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+        }
+
+        .input-group-text {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border);
+            border-right: none;
+            color: rgba(255, 255, 255, 0.4);
+            border-radius: 14px 0 0 14px;
+            padding-left: 1.25rem;
+        }
+
+        .form-control, .form-select {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border);
+            border-left: none;
+            color: white !important;
+            border-radius: 0 14px 14px 0;
+            padding: 12px 15px;
+            transition: var(--transition);
+        }
+
+        .form-control:focus, .form-select:focus {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: var(--primary);
+            box-shadow: 0 0 20px var(--primary-glow);
+            outline: none;
+        }
+
+        .form-control::placeholder {
+            color: rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-create {
+            background: var(--primary);
+            color: white !important;
+            border: none;
+            border-radius: 14px;
+            padding: 16px;
+            font-weight: 800;
+            width: 100%;
+            margin-top: 2rem;
+            transition: var(--transition);
+            box-shadow: 0 10px 20px var(--primary-glow);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-create:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px var(--primary-glow);
+            filter: brightness(1.1);
+        }
+
+        .status-badge {
+            background: rgba(99, 102, 241, 0.1);
+            color: var(--primary);
+            font-size: 0.7rem;
+            padding: 6px 16px;
+            border-radius: 50px;
+            font-weight: 800;
+            border: 1px solid var(--primary);
+            margin-bottom: 1.5rem;
+            display: inline-block;
+        }
+
+        .toggle-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border);
+            border-left: none;
+            color: rgba(255, 255, 255, 0.4);
+            border-radius: 0 14px 14px 0;
+            padding: 0 15px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="bg-system-image"></div>
+    <div class="mesh-gradient-overlay"></div>
+
+    <a href="/admin-dashboard/" class="btn-glass-nav">
+        <i class="fa-solid fa-arrow-left me-2"></i> Admin Control
+    </a>
+
+    <div class="onboard-card text-center" data-aos="zoom-in">
+        <div class="icon-box">
+            <i class="fa-solid fa-user-shield"></i>
+        </div>
+        
+        <span class="status-badge">ROLE: COORDINATOR</span>
+        <h2 class="fw-800 mb-1">Add New Coordintor</h2>
+        <p class="text-white-50 mb-5 small">Assign administrative privileges to a new club coordinator.</p>
+
+        {% if error %}
+            <div class="alert bg-danger bg-opacity-10 text-danger border-0 small py-3 rounded-4 mb-4">
+                <i class="fa-solid fa-triangle-exclamation me-2"></i> {{ error }}
+            </div>
+        {% endif %}
+
+        <form method="POST" class="text-start">
+            {% csrf_token %}
+
+            <div class="mb-4">
+                <label class="form-label">Account Username</label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="fa-solid fa-at"></i></span>
+                    <input type="text" name="username" class="form-control" placeholder="johndoe_admin" required>
+                </div>
+            </div>
+
+            <div class="mb-4">
+                <label class="form-label">Official Email</label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="fa-solid fa-envelope"></i></span>
+                    <input type="email" name="email" class="form-control" placeholder="staff@campus.edu" required>
+                </div>
+            </div>
+
+            <div class="mb-4">
+                <label class="form-label">Assign Hub (Optional)</label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="fa-solid fa-people-group"></i></span>
+                    <select name="club" class="form-control form-select" style="border-left: none;">
+                        <option value="" class="bg-dark">No Club Assigned</option>
+                        {% for club in clubs %}
+                            <option value="{{ club.id }}" class="bg-dark">{{ club.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Temporary Password</label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="fa-solid fa-key"></i></span>
+                    <input type="password" name="password" id="passInput" class="form-control" placeholder="••••••••" required>
+                    <button class="toggle-btn" type="button" id="togglePass">
+                        <i class="fa-solid fa-eye-slash"></i>
+                    </button>
+                </div>
+                <p class="text-white-50 mt-2 x-small mb-0" style="font-size: 0.65rem;">
+                    Coordinators will be prompted to rotate keys upon first entry.
+                </p>
+            </div>
+
+            <button type="submit" class="btn btn-create">
+                Grant Access <i class="fa-solid fa-shield-plus ms-2"></i>
+            </button>
+        </form>
+    </div>
+
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        AOS.init({ duration: 800, once: true });
+
+        const toggleBtn = document.querySelector('#togglePass');
+        const passInput = document.querySelector('#passInput');
+
+        toggleBtn.addEventListener('click', () => {
+            const type = passInput.getAttribute('type') === 'password' ? 'text' : 'password';
+            passInput.setAttribute('type', type);
+            toggleBtn.querySelector('i').classList.toggle('fa-eye');
+            toggleBtn.querySelector('i').classList.toggle('fa-eye-slash');
+        });
+    </script>
+</body>
+</html>

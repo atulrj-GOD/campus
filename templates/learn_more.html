@@ -1,0 +1,266 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CampusHub | The Intelligent Campus OS</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-glow: rgba(99, 102, 241, 0.6);
+            --secondary: #a855f7;
+            --accent: #00d2ff;
+            --dark: #020617;
+            --glass: rgba(15, 23, 42, 0.85);
+            --border: rgba(255, 255, 255, 0.1);
+            --transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--dark);
+            color: #ffffff;
+            overflow-x: hidden;
+            margin: 0;
+        }
+
+        /* ===== DYNAMIC BACKGROUND SYSTEM ===== */
+        .bg-system-image {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -3;
+            background: url("{% static 'image/home2.jpg' %}") no-repeat center center;
+            background-size: cover;
+            background-attachment: fixed;
+            filter: brightness(0.3) saturate(0.8);
+        }
+
+        /* This overlay handles the dynamic color shift on scroll */
+        #gradientOverlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -2;
+            background: linear-gradient(180deg, rgba(99, 102, 241, 0.3) 0%, rgba(168, 85, 247, 0.3) 100%);
+            backdrop-filter: blur(8px);
+            transition: background 0.5s ease;
+        }
+
+        /* ===== GLASS NAVIGATION ===== */
+        .navbar {
+            padding: 25px 0;
+            transition: var(--transition);
+            z-index: 1050;
+        }
+
+        .navbar.scrolled {
+            background: var(--glass);
+            backdrop-filter: blur(25px);
+            padding: 15px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .navbar-brand {
+            font-weight: 800;
+            font-size: 1.6rem;
+            letter-spacing: -1px;
+            background: linear-gradient(to right, #fff, var(--primary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .logo-box {
+            background: var(--primary);
+            width: 35px; height: 35px;
+            border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            margin-right: 12px;
+            box-shadow: 0 0 15px var(--primary-glow);
+        }
+
+        /* ===== HERO CONTENT ===== */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            position: relative;
+            padding-top: 100px;
+        }
+
+        .hero-glass-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border);
+            border-radius: 40px;
+            padding: 60px;
+            box-shadow: 0 40px 100px rgba(0,0,0,0.5);
+        }
+
+        .hero-title {
+            font-size: clamp(3rem, 7vw, 5.5rem);
+            font-weight: 800;
+            line-height: 1.1;
+            margin-bottom: 1.5rem;
+            letter-spacing: -3px;
+        }
+
+        .text-gradient {
+            background: linear-gradient(to right, #fff, var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* ===== EVENT CARDS ===== */
+        .event-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border);
+            border-radius: 28px;
+            padding: 35px;
+            backdrop-filter: blur(15px);
+            transition: var(--transition);
+            height: 100%;
+        }
+
+        .event-card:hover {
+            transform: translateY(-12px);
+            background: rgba(255, 255, 255, 0.08);
+            border-color: var(--primary);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.4);
+        }
+
+        .btn-glow {
+            background: #fff;
+            color: var(--dark) !important;
+            padding: 14px 35px;
+            border-radius: 12px;
+            font-weight: 700;
+            transition: var(--transition);
+            text-decoration: none;
+            display: inline-block;
+            border: none;
+        }
+
+        .btn-glow:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 0 30px rgba(255,255,255,0.4);
+        }
+
+        .footer {
+            background: rgba(2, 6, 23, 0.95);
+            backdrop-filter: blur(20px);
+            padding: 80px 0 40px;
+            border-top: 1px solid var(--border);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="bg-system-image"></div>
+    <div id="gradientOverlay"></div>
+
+    <nav class="navbar navbar-expand-lg fixed-top" id="mainNav">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center" href="{% url 'home' %}">
+                <div class="logo-box"><i class="fa-solid fa-layer-group"></i></div>
+                CAMPUSHUB
+            </a>
+            <div class="collapse navbar-collapse">
+                <ul class="navbar-nav ms-auto align-items-center gap-4">
+                    <li class="nav-item"><a class="nav-link text-white-50" href="{% url 'about' %}">Platform</a></li>
+                    {% if not user.is_authenticated %}
+                        <li class="nav-item"><a href="{% url 'login' %}" class="btn-glow">Sign In</a></li>
+                    {% else %}
+                        <li class="nav-item"><a href="{% url 'student_dashboard' %}" class="btn-glow">Dashboard</a></li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-8" data-aos="fade-right" data-aos-duration="1200">
+                    <div class="hero-glass-card">
+                        <h1 class="hero-title">Master Your <br><span class="text-gradient">Campus Journey.</span></h1>
+                        <p class="lead text-white-50 mb-5 fs-4">Precision-engineered ecosystem for MBITS coordinators and creators to manage events with total excellence.</p>
+                        <div class="d-flex gap-3">
+                            <a href="{% url 'register' %}" class="btn-glow">Initialize Account</a>
+                            <a href="{% url 'learn_more' %}" class="btn border-white text-white px-5 py-3 rounded-4 fw-bold">System Specs</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="py-5" id="events">
+        <div class="container py-5">
+            <div class="d-flex justify-content-between align-items-end mb-5" data-aos="fade-up">
+                <div>
+                    <h2 class="display-5 fw-800">Live Campus Events</h2>
+                    <p class="text-white-50">High-performance event management for the MBITS community.</p>
+                </div>
+            </div>
+
+            <div class="row g-4">
+                {% for event in upcoming_events|slice:":3" %}
+                <div class="col-md-4" data-aos="fade-up" data-aos-delay="{{ forloop.counter0 }}00">
+                    <div class="event-card">
+                        <span class="badge bg-primary bg-opacity-20 text-primary border border-primary border-opacity-25 px-3 py-2 rounded-pill mb-4">{{ event.event_type }}</span>
+                        <h4 class="fw-bold mb-3">{{ event.title }}</h4>
+                        <p class="text-white-50 small mb-4">{{ event.description|truncatewords:15 }}</p>
+                        <div class="d-flex justify-content-between align-items-center mt-auto border-top border-white border-opacity-10 pt-3">
+                            <span class="small opacity-50"><i class="far fa-calendar-alt me-2"></i> {{ event.date }}</span>
+                            <a href="{% url 'login' %}" class="text-white"><i class="fas fa-arrow-right"></i></a>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="col-12 text-center py-5">
+                    <p class="text-white-50 opacity-25">No systems active. Check back later.</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <div class="container text-center text-md-start">
+            <div class="row">
+                <div class="col-lg-4">
+                    <h4 class="fw-bold mb-4">CAMPUSHUB <span class="text-primary">OS</span></h4>
+                    <p class="text-white-50 small">Redefining digital infrastructure for MBITS arts and sports coordination.</p>
+                </div>
+                <div class="col-lg-4 ms-auto text-md-end">
+                    <p class="text-white-50 small">© 2026 Campus Hub Ecosystem.<br>Architecture by Atul Joseph.</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script>
+        AOS.init();
+
+        const overlay = document.getElementById('gradientOverlay');
+        const nav = document.getElementById('mainNav');
+
+        window.addEventListener('scroll', () => {
+            // Navbar Glass Toggle
+            nav.classList.toggle('scrolled', window.scrollY > 80);
+
+            // Dynamic Gradient Shift
+            const scrollPercent = window.scrollY / (document.body.offsetHeight - window.innerHeight);
+            const intensity = 0.3 + (scrollPercent * 0.4); // Deepens color as you scroll
+            overlay.style.background = `linear-gradient(180deg, rgba(99, 102, 241, ${intensity}) 0%, rgba(168, 85, 247, ${intensity}) 100%)`;
+        });
+    </script>
+</body>
+</html>

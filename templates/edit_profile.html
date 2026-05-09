@@ -1,0 +1,302 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Profile | CampusHub</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-glow: rgba(99, 102, 241, 0.5);
+            --dark: #020617;
+            --glass: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: linear-gradient(180deg, #0f172a 0%, #020617 100%);
+            background-attachment: fixed;
+            color: #e2e8f0;
+            min-height: 100vh;
+            margin: 0;
+            padding-bottom: 50px;
+        }
+
+        .main-wrapper {
+            padding: 5rem 1rem;
+        }
+
+        .settings-card {
+            background: var(--glass);
+            backdrop-filter: blur(30px);
+            border-radius: 35px;
+            border: 1px solid var(--glass-border);
+            overflow: hidden;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        .profile-hero {
+            background: radial-gradient(circle at top right, rgba(99, 102, 241, 0.1), transparent);
+            padding: 3rem 2rem;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .profile-upload-container {
+            position: relative;
+            width: 130px;
+            height: 130px;
+            margin: 0 auto 1.5rem;
+        }
+
+        .profile-preview {
+            width: 130px; height: 130px;
+            border-radius: 35px;
+            object-fit: cover;
+            border: 3px solid rgba(255,255,255,0.1);
+        }
+
+        .file-upload-btn {
+            position: absolute;
+            bottom: -5px; right: -5px;
+            background: var(--primary);
+            color: white;
+            width: 38px; height: 38px;
+            border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer;
+            border: 3px solid #0f172a;
+            transition: 0.3s;
+        }
+
+        .form-label {
+            font-size: 0.7rem;
+            font-weight: 800;
+            color: var(--primary);
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 0.8rem;
+        }
+
+        /* FIXED: Ensuring password blocks and inputs are dark with white text */
+        .form-control, .form-select {
+            background: rgba(0, 0, 0, 0.3) !important;
+            border: 1px solid var(--glass-border) !important;
+            color: #fff !important;
+            border-radius: 16px;
+            padding: 14px 18px;
+        }
+
+        .form-control::placeholder {
+            color: rgba(255,255,255,0.3);
+        }
+
+        .form-control:focus {
+            border-color: var(--primary) !important;
+            box-shadow: 0 0 20px var(--primary-glow);
+        }
+
+        .btn-save {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 14px 40px;
+            border-radius: 16px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow: 0 10px 30px var(--primary-glow);
+            transition: 0.3s;
+        }
+
+        .btn-save:hover {
+            transform: translateY(-2px);
+            background: #4f46e5;
+        }
+
+        /* Custom Cursor Logic */
+        #cursor-dot {
+            transform: translate(-50%, -50%);
+            mix-blend-mode: difference;
+            pointer-events: none;
+        }
+
+        /* Danger Block Styling - Sleeker Red */
+        .danger-card {
+            margin-top: 2rem;
+            padding: 2rem;
+            border-radius: 25px;
+            border: 1px solid rgba(239, 68, 68, 0.2);
+            background: rgba(239, 68, 68, 0.05);
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+<div id="cursor-dot" class="hidden md:block fixed top-0 left-0 w-6 h-6 border-2 border-white rounded-full z-[9999] transition-transform duration-100 ease-out"></div>
+
+<main class="main-wrapper">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-xl-9">
+                
+                <div class="d-flex justify-content-between align-items-center mb-5" data-aos="fade-down">
+                    <a href="{% url 'student_dashboard' %}" class="text-white-50 text-decoration-none small fw-bold hover-white">
+                        <i class="fa-solid fa-arrow-left me-2"></i> Dashboard
+                    </a>
+                    <div class="text-end">
+                        <h2 class="fw-black text-white mb-0 tracking-tighter">Edit <span class="text-primary">Profile</span></h2>
+                    </div>
+                </div>
+
+                <div class="settings-card shadow-2xl" data-aos="fade-up">
+                    <form method="POST" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        
+                        <div class="profile-hero text-center">
+                            <div class="profile-upload-container">
+                                <img src="{% if user.profile_picture %}{{ user.profile_picture.url }}{% else %}https://ui-avatars.com/api/?name={{ user.username }}&background=6366f1&color=fff&size=128{% endif %}" 
+                                     id="imagePreview" 
+                                     class="profile-preview" 
+                                     alt="Profile">
+                                <label for="profile_pic" class="file-upload-btn">
+                                    <i class="fa-solid fa-camera"></i>
+                                </label>
+                                <input type="file" id="profile_pic" name="profile_picture" class="d-none" onchange="previewImage(this)">
+                            </div>
+                            <h4 class="fw-bold text-white mb-1">@{{ user.username }}</h4>
+                            <p class="small text-white-50 uppercase tracking-widest">MBITS Student Identity</p>
+                        </div>
+
+                        <div class="p-4 p-md-5">
+                            <div class="row g-4">
+                                <div class="col-md-6">
+                                    <label class="form-label">Full Legal Name</label>
+                                    <input type="text" name="full_name" class="form-control" value="{{ user.full_name }}">
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label">Email Address</label>
+                                    <input type="email" name="email" class="form-control" value="{{ user.email }}">
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label">Department</label>
+                                    <select name="department" class="form-select">
+                                        <option value="BCA" {% if user.department == "BCA" %}selected{% endif %}>BCA</option>
+                                        <option value="MCA" {% if user.department == "MCA" %}selected{% endif %}>MCA</option>
+                                        <option value="B.Tech" {% if user.department == "B.Tech" %}selected{% endif %}>B.Tech</option>
+                                    </select>
+                                </div>
+
+                                <div class="col-md-3">
+                                    <label class="form-label">Year</label>
+                                    <input type="number" name="year" class="form-control" value="{{ user.year }}">
+                                </div>
+
+                                <div class="col-md-3">
+                                    <label class="form-label">Semester</label>
+                                    <input type="number" name="semester" class="form-control" value="{{ user.semester }}">
+                                </div>
+                                <label class="form-label">Registration Number</label>
+    <input type="text" name="register_number" class="form-control" value="{{ user.register_number }}" placeholder="MBITS-XXXX">
+</div>
+
+                                <div class="col-12 mt-5">
+                                    <div class="p-4 rounded-4" style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05);">
+                                        <div class="d-flex justify-content-between align-items-center mb-4">
+                                            <div>
+                                                <h6 class="fw-bold text-white mb-0">System Security</h6>
+                                                <p class="small text-white-50 mb-0">Leave blank to keep current password</p>
+                                            </div>
+                                            <button type="button" onclick="togglePasswordFields()" class="btn btn-outline-primary btn-sm rounded-pill px-4">
+                                                <i class="fa-solid fa-key me-2"></i> Update Password
+                                            </button>
+                                        </div>
+
+                                        <div id="password-fields" class="row g-3 d-none">
+                                            <div class="col-md-6">
+                                                <label class="form-label">New Password</label>
+                                                <input type="password" name="new_password" id="new_pass" class="form-control" placeholder="••••••••">
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label class="form-label">Confirm Password</label>
+                                                <input type="password" name="confirm_password" id="conf_pass" class="form-control" placeholder="••••••••">
+                                            </div>
+                                            <p id="password-match-error" class="text-danger small mt-2 d-none fw-bold">Mismatch detected in keys.</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+    
+
+                            <div class="mt-5 pt-4 d-flex justify-content-between align-items-center">
+                                <span class="text-white-50 small"><i class="fa-solid fa-circle-info me-2"></i> Changes sync instantly</span>
+                                <button type="submit" class="btn btn-save">Commit Changes</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="danger-card d-flex justify-content-between align-items-center" data-aos="fade-up">
+                    <div>
+                        <h6 class="fw-bold text-danger mb-0">Account Deletion</h6>
+                        <p class="small text-white-50 mb-0">Once deleted, your campus data cannot be recovered.</p>
+                    </div>
+                    <button class="btn btn-outline-danger btn-sm rounded-pill px-4">Terminate Account</button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</main>
+
+<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+<script>
+    AOS.init({ duration: 800 });
+
+    // Cursor Follower
+    const dot = document.getElementById('cursor-dot');
+    window.addEventListener('mousemove', (e) => {
+        dot.style.left = e.clientX + 'px';
+        dot.style.top = e.clientY + 'px';
+    });
+
+    function previewImage(input) {
+        if (input.files && input.files[0]) {
+            var reader = new FileReader();
+            reader.onload = function(e) {
+                document.getElementById('imagePreview').src = e.target.result;
+            }
+            reader.readAsDataURL(input.files[0]);
+        }
+    }
+
+    function togglePasswordFields() {
+        const fields = document.getElementById('password-fields');
+        fields.classList.toggle('d-none');
+    }
+
+    const newPass = document.getElementById('new_pass');
+    const confPass = document.getElementById('conf_pass');
+    const errorMsg = document.getElementById('password-match-error');
+
+    confPass.addEventListener('input', () => {
+        if (confPass.value !== "" && newPass.value !== confPass.value) {
+            errorMsg.classList.remove('d-none');
+        } else {
+            errorMsg.classList.add('d-none');
+        }
+    });
+</script>
+
+</body>
+</html>

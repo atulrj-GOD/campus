@@ -1,0 +1,85 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Manual Marks Entry | CampusHub OS</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <style>
+        body {
+            background-color: #020617;
+            color: white;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-image: radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.1) 0px, transparent 50%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+        }
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            padding: 3rem;
+            width: 100%;
+        }
+        .input-group-text { background: rgba(255,255,255,0.05); border: none; color: #6366f1; font-weight: 800; }
+        .form-control { background: rgba(0,0,0,0.2); border: 1px solid rgba(255,255,255,0.1); color: white; font-weight: 700; }
+        .form-control:focus { background: rgba(99, 102, 241, 0.1); border-color: #6366f1; color: white; box-shadow: none; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+            <div class="glass-panel">
+                <div class="mb-4">
+                    <h2 class="fw-800 mb-1">Manual Marks Entry</h2>
+                    <p class="text-white-50 small">Deploying official results for <strong>{{ event.title }}</strong></p>
+                </div>
+
+                <form method="POST">
+                    {% csrf_token %}
+                    <div class="table-responsive mb-4">
+                        <table class="table table-dark table-borderless align-middle">
+                            <thead>
+                                <tr class="text-white-50 small">
+                                    <th>PARTICIPANT / TEAM</th>
+                                    <th style="width: 180px;">{% if event.event_type == 'arts' %}MARKS{% else %}POINTS{% endif %}</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for t in standings %}
+                                <tr>
+                                    <td class="fw-bold">{{ t.team.name }}</td>
+                                    <td>
+                                        <div class="input-group">
+                                            <span class="input-group-text">#</span>
+                                            <input type="number" name="points_{{ t.team.id }}" 
+                                                   value="{{ t.points }}" class="form-control">
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary rounded-pill py-3 fw-800">
+                            <i class="fa-solid fa-cloud-arrow-up me-2"></i>SAVE & DEPLOY RESULTS
+                        </button>
+                        <a href="{% url 'points_table' event.id %}" class="btn btn-link text-white-50 text-decoration-none small">
+                            Cancel and return
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

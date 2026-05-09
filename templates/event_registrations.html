@@ -1,0 +1,249 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registration Manifest | CampusHub OS</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-glow: rgba(99, 102, 241, 0.6);
+            --dark: #020617;
+            --glass: rgba(15, 23, 42, 0.85);
+            --border: rgba(255, 255, 255, 0.1);
+            --transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--dark);
+            color: #fff;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* ===== BACKGROUND SYSTEM ===== */
+        .bg-system-image {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -3;
+            background: url("{% static 'image/home2.jpg' %}") no-repeat center center;
+            background-size: cover;
+            background-attachment: fixed;
+            filter: brightness(0.25) saturate(0.7);
+        }
+
+        .mesh-gradient-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -2;
+            background: radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.15) 0px, transparent 50%);
+            backdrop-filter: blur(15px);
+        }
+
+        /* ===== NAVIGATION ===== */
+        .navbar {
+            padding: 20px 0;
+            background: var(--glass);
+            backdrop-filter: blur(25px);
+            border-bottom: 1px solid var(--border);
+            z-index: 1000;
+        }
+
+        /* ===== CONTENT CARD ===== */
+        .manifest-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(30px);
+            border: 1px solid var(--border);
+            border-radius: 32px;
+            padding: 2.5rem;
+            margin-top: 120px;
+            margin-bottom: 50px;
+            box-shadow: 0 40px 100px rgba(0, 0, 0, 0.5);
+        }
+
+        /* ===== PROFESSIONAL TABLE ===== */
+        .table-glass {
+            border-collapse: separate;
+            border-spacing: 0 10px;
+            color: #fff;
+        }
+
+        .table-glass thead th {
+            border: none;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 1.5px;
+            color: var(--primary);
+            padding: 15px 20px;
+        }
+
+        .table-glass tbody tr {
+            background: rgba(255, 255, 255, 0.03);
+            transition: var(--transition);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .table-glass tbody tr:hover {
+            background: rgba(255, 255, 255, 0.07);
+            transform: scale(1.01);
+        }
+
+        .table-glass td {
+            padding: 20px;
+            border: none;
+            vertical-align: middle;
+        }
+
+        .table-glass td:first-child { border-radius: 15px 0 0 15px; }
+        .table-glass td:last-child { border-radius: 0 15px 15px 0; }
+
+        /* ===== BADGES & BUTTONS ===== */
+        .badge-status {
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+        }
+
+        .btn-approve {
+            background: var(--primary);
+            color: white !important;
+            border: none;
+            border-radius: 10px;
+            padding: 8px 16px;
+            font-weight: 700;
+            font-size: 0.8rem;
+            transition: var(--transition);
+            box-shadow: 0 5px 15px var(--primary-glow);
+        }
+
+        .btn-approve:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.2);
+        }
+
+        .btn-back {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid var(--border);
+            color: #fff;
+            border-radius: 12px;
+            padding: 10px 20px;
+            text-decoration: none;
+            transition: 0.3s;
+        }
+
+        .btn-back:hover {
+            background: #fff;
+            color: var(--dark);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="bg-system-image"></div>
+    <div class="mesh-gradient-overlay"></div>
+
+    <nav class="navbar navbar-expand-lg fixed-top">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center" href="/">
+                <div class="me-2" style="background: var(--primary); width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 0.8rem;">
+                    <i class="fa-solid fa-list-check"></i>
+                </div>
+                <span style="font-weight:800; letter-spacing:-0.5px;">CAMPUSHUB</span>
+            </a>
+            <a href="{% url 'coordinator_dashboard' %}" class="btn-back small">
+                <i class="fa-solid fa-arrow-left me-2"></i> Dashboard
+            </a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="manifest-card" data-aos="fade-up">
+            <div class="d-flex justify-content-between align-items-center mb-5">
+                <div>
+                    <h2 class="fw-extrabold mb-1">Registration Manifest</h2>
+                    <p class="text-white-50 small mb-0">Event: <span class="text-primary fw-bold">{{ event.title }}</span></p>
+                </div>
+                <div class="text-end">
+                    <span class="badge bg-white bg-opacity-10 py-2 px-3 rounded-pill border border-white border-opacity-10">
+                        Total: {{ registrations|length }} Students
+                    </span>
+                </div>
+            </div>
+
+            {% if registrations %}
+            <div class="table-responsive">
+                <table class="table table-glass">
+                    <thead>
+                        <tr>
+                            <th>Student Identity</th>
+                            <th>Credentials</th>
+                            <th>Department</th>
+                            <th>Email Contact</th>
+                            <th>Status</th>
+                            <th class="text-end">Verification</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for reg in registrations %}
+                        <tr>
+                            <td>
+                                <div class="fw-bold">{{ reg.student.full_name|default:"Unknown User" }}</div>
+                                <div class="text-white-50" style="font-size: 0.75rem;">ID: {{ reg.student.register_number|default:"N/A" }}</div>
+                            </td>
+                            <td>
+                                <div class="small fw-bold text-primary">Year {{ reg.student.year|default:"-" }}</div>
+                                <div class="text-white-50 x-small">Semester {{ reg.student.semester|default:"-" }}</div>
+                            </td>
+                            <td class="small opacity-75">{{ reg.student.department|default:"General" }}</td>
+                            <td class="small opacity-75">{{ reg.student.email }}</td>
+                            <td>
+                                {% if reg.approved %}
+                                    <span class="badge-status bg-success bg-opacity-10 text-success border border-success border-opacity-25">
+                                        <i class="fa-solid fa-circle-check me-1"></i> Verified
+                                    </span>
+                                {% else %}
+                                    <span class="badge-status bg-warning bg-opacity-10 text-warning border border-warning border-opacity-25">
+                                        <i class="fa-solid fa-clock-rotate-left me-1"></i> Pending
+                                    </span>
+                                {% endif %}
+                            </td>
+                            <td class="text-end">
+                                {% if not reg.approved %}
+                                <a href="{% url 'approve_event_registration' reg.id %}" class="btn-approve">
+                                    Verify Access
+                                </a>
+                                {% else %}
+                                    <i class="fa-solid fa-check-double text-primary opacity-50"></i>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center py-5 opacity-50">
+                <i class="fa-solid fa-users-slash display-4 mb-4"></i>
+                <h4>No System Records</h4>
+                <p>Waiting for student registrations to initialize.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script>
+        AOS.init({ duration: 800 });
+    </script>
+</body>
+</html>

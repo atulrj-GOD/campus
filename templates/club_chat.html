@@ -1,0 +1,333 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<style>
+    :root {
+        --primary: #6366f1;
+        --primary-soft: rgba(99, 102, 241, 0.1);
+        --bg-dark: #020617;
+        --card-bg: rgba(15, 23, 42, 0.6);
+        --glass-border: rgba(255, 255, 255, 0.08);
+    }
+
+    body {
+        background-color: var(--bg-dark);
+        background-image: radial-gradient(circle at 50% -20%, #1e1b4b 0%, #020617 80%);
+        min-height: 100vh;
+    }
+
+    /* --- Layout Structure --- */
+    .terminal-wrapper {
+        height: 82vh;
+        display: grid;
+        grid-template-columns: 280px 1fr;
+        gap: 1.5rem;
+        margin-top: 2rem;
+    }
+
+    /* --- Sidebar Info --- */
+    .info-panel {
+        background: var(--card-bg);
+        backdrop-filter: blur(12px);
+        border: 1px solid var(--glass-border);
+        border-radius: 24px;
+        padding: 1.5rem;
+        display: flex;
+        flex-direction: column;
+    }
+
+    /* --- Main Chat Console --- */
+    .chat-console {
+        background: var(--card-bg);
+        backdrop-filter: blur(12px);
+        border: 1px solid var(--glass-border);
+        border-radius: 24px;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+    }
+
+    /* --- Pinned Banner --- */
+    .pin-status-bar {
+        background: linear-gradient(90deg, var(--primary-soft), transparent);
+        border-bottom: 1px solid var(--glass-border);
+        padding: 0.75rem 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        z-index: 10;
+    }
+
+    /* --- Message Area --- */
+    #chatScroll {
+        flex-grow: 1;
+        overflow-y: auto;
+        padding: 2rem;
+        display: flex;
+        flex-direction: column;
+        gap: 1.25rem;
+        scrollbar-width: thin;
+        scrollbar-color: var(--primary) transparent;
+        scroll-behavior: smooth;
+    }
+
+    /* --- Modern Bubbles --- */
+    .message-row {
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+    }
+
+    .msg-bubble {
+        max-width: 65%;
+        padding: 1rem 1.25rem;
+        border-radius: 20px;
+        position: relative;
+        font-size: 0.95rem;
+        line-height: 1.5;
+        transition: all 0.3s ease;
+    }
+
+    .msg-received {
+        align-self: flex-start;
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid var(--glass-border);
+        color: #e2e8f0;
+        border-bottom-left-radius: 4px;
+    }
+
+    .msg-sent {
+        align-self: flex-end;
+        background: var(--primary);
+        color: white;
+        border-bottom-right-radius: 4px;
+        box-shadow: 0 4px 15px rgba(99, 102, 241, 0.3);
+    }
+
+    /* --- Highlight Animation --- */
+    .highlight-flash {
+        animation: flash-highlight 2s ease;
+    }
+    @keyframes flash-highlight {
+        0% { background: rgba(99, 102, 241, 0.6); transform: scale(1.05); box-shadow: 0 0 30px var(--primary); }
+        100% { transform: scale(1); }
+    }
+
+    /* --- Modal List Styling --- */
+    .pin-item {
+        transition: all 0.3s ease;
+        border-left: 0px solid var(--primary);
+    }
+    .pin-item:hover {
+        background: rgba(99, 102, 241, 0.08) !important;
+        border-left: 4px solid var(--primary);
+        padding-left: 1.75rem !important;
+    }
+
+    /* --- Coordinator Controls --- */
+    .hover-actions {
+        position: absolute;
+        top: 0;
+        right: -80px;
+        display: flex;
+        gap: 5px;
+        opacity: 0;
+        transition: 0.3s;
+    }
+    .msg-bubble:hover .hover-actions { opacity: 1; right: -70px; }
+
+    .btn-action-small {
+        width: 30px; height: 30px; border-radius: 8px;
+        background: #1e293b; border: 1px solid var(--glass-border);
+        color: #94a3b8; display: flex; align-items: center;
+        justify-content: center; font-size: 0.7rem; transition: 0.2s;
+    }
+    .btn-action-small:hover { background: var(--primary); color: white; }
+    .btn-delete:hover { background: #ef4444; }
+
+    /* --- Input Area --- */
+    .input-console {
+        padding: 1.5rem; background: rgba(0, 0, 0, 0.2);
+        border-top: 1px solid var(--glass-border);
+    }
+    .glass-input {
+        background: rgba(255, 255, 255, 0.05) !important;
+        border: 1px solid var(--glass-border) !important;
+        color: white !important; border-radius: 16px !important;
+        padding: 12px 20px !important;
+    }
+
+    @media (max-width: 992px) {
+        .terminal-wrapper { grid-template-columns: 1fr; }
+        .info-panel { display: none; }
+    }
+</style>
+
+<div class="container pb-4">
+    <div class="terminal-wrapper">
+        
+        <aside class="info-panel">
+            <div class="text-center mb-4">
+                <div class="mb-3">
+                    <img src="https://ui-avatars.com/api/?name={{ club.name }}&background=6366f1&color=fff&size=128" class="rounded-circle border border-4 border-dark" width="80">
+                </div>
+                <h5 class="fw-bold text-white mb-0">{{ club.name }}</h5>
+                <p class="text-primary small fw-bold">Active Community</p>
+            </div>
+
+            <hr class="border-secondary opacity-20">
+
+            <div class="mb-4">
+                <label class="text-white-50 small fw-bold text-uppercase mb-2 d-block">Coordinator</label>
+                <div class="d-flex align-items-center gap-2">
+                    <div class="bg-primary rounded-circle" style="width: 8px; height: 8px;"></div>
+                    <span class="text-white small">{{ club.coordinator.username }}</span>
+                </div>
+            </div>
+
+            <div class="mt-auto">
+                <a href="{% url 'coordinator_dashboard' %}" class="btn btn-outline-light w-100 rounded-pill py-2 small fw-bold">
+                    <i class="fa-solid fa-right-from-bracket me-2"></i>Exit Hub
+                </a>
+            </div>
+        </aside>
+
+        <div class="chat-console">
+            
+            {% if pinned_messages %}
+            <div class="pin-status-bar">
+                <i class="fa-solid fa-thumbtack text-warning"></i>
+                <div class="text-white small text-truncate">
+                    <span class="text-white-50">LATEST PIN:</span> {{ pinned_messages.last.message }}
+                </div>
+                <button class="btn btn-link btn-sm text-primary ms-auto p-0 text-decoration-none fw-bold" data-bs-toggle="modal" data-bs-target="#pinModal">HISTORY</button>
+            </div>
+            {% endif %}
+
+            <div id="chatScroll">
+                {% for msg in chat_messages %}
+                <div class="message-row" id="msg-{{ msg.id }}">
+                    <div class="msg-bubble {% if msg.user == request.user %}msg-sent{% else %}msg-received{% endif %}">
+                        
+                        {% if msg.is_pinned %}
+                        <div class="text-warning mb-1" style="font-size: 0.65rem; font-weight: 800;">
+                            <i class="fa-solid fa-thumbtack me-1"></i>PINNED DIRECTIVE
+                        </div>
+                        {% endif %}
+
+                        {% if msg.user != request.user %}
+                            <div class="fw-bold mb-1" style="font-size: 0.75rem; color: #818cf8;">{{ msg.user.username }}</div>
+                        {% endif %}
+
+                        <div class="msg-text">{{ msg.message }}</div>
+                        
+                        <div class="text-end opacity-40 mt-1" style="font-size: 0.6rem;">
+                            {{ msg.sent_at|time:"H:i" }}
+                        </div>
+
+                        {% if is_coordinator %}
+                        <div class="hover-actions">
+                            <form method="POST">
+                                {% csrf_token %}
+                                <input type="hidden" name="pin_id" value="{{ msg.id }}">
+                                <button type="submit" class="btn-action-small" title="Toggle Pin"><i class="fa-solid fa-thumbtack"></i></button>
+                            </form>
+                            <form method="POST">
+                                {% csrf_token %}
+                                <input type="hidden" name="delete_id" value="{{ msg.id }}">
+                                <button type="submit" class="btn-action-small btn-delete" onclick="return confirm('Erase message?')" title="Delete"><i class="fa-solid fa-trash-can"></i></button>
+                            </form>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <div class="input-console">
+                <form method="POST" class="d-flex gap-2">
+                    {% csrf_token %}
+                    <input type="text" name="message" class="form-control glass-input" placeholder="Secure transmit to {{ club.name }}..." required autocomplete="off">
+                    <button type="submit" class="btn btn-primary px-4 rounded-3 shadow-lg">
+                        <i class="fa-solid fa-paper-plane"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="pinModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content bg-dark border-secondary rounded-4 shadow-lg overflow-hidden" style="border: 1px solid rgba(99, 102, 241, 0.2) !important;">
+            <div class="modal-header border-bottom border-white border-opacity-10 bg-black bg-opacity-40">
+                <div class="d-flex align-items-center">
+                    <div class="p-2 bg-warning bg-opacity-10 rounded-3 me-3">
+                        <i class="fa-solid fa-thumbtack text-warning"></i>
+                    </div>
+                    <div>
+                        <h6 class="modal-title text-white fw-bold mb-0">Pinned Intelligence</h6>
+                        <small class="text-white-50" style="font-size: 0.65rem;">CORE DIRECTIVES & ANNOUNCEMENTS</small>
+                    </div>
+                </div>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-0 overflow-auto" style="max-height: 450px; background: #020617;">
+                {% for p in pinned_messages %}
+                <div class="pin-item p-4 border-bottom border-white border-opacity-5 transition-all" 
+                     onclick="jumpToMessage('{{ p.id }}')" 
+                     style="cursor: pointer;">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <div class="d-flex align-items-center gap-2">
+                            <img src="https://ui-avatars.com/api/?name={{ p.user.username }}&background=6366f1&color=fff" class="rounded-circle" width="20">
+                            <span class="text-primary small fw-black text-uppercase" style="font-size: 0.7rem; letter-spacing: 1px;">{{ p.user.username }}</span>
+                        </div>
+                        <span class="text-white-50 small font-monospace" style="font-size: 0.6rem;">{{ p.sent_at|date:"H:i" }} &bull; {{ p.sent_at|date:"d M" }}</span>
+                    </div>
+                    <p class="text-white-50 small mb-0 lh-base" style="font-size: 0.85rem;">{{ p.message }}</p>
+                    <div class="text-primary mt-2 small fw-bold" style="font-size: 0.65rem;">
+                        <i class="fa-solid fa-arrow-right-to-bracket me-1"></i> JUMP TO MESSAGE
+                    </div>
+                </div>
+                {% empty %}
+                <div class="p-5 text-center">
+                    <i class="fa-solid fa-ghost text-white-50 mb-3 fs-1 opacity-20"></i>
+                    <p class="text-white-50 small">No directives pinned yet.</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Auto-scroll to bottom on load
+    const box = document.getElementById('chatScroll');
+    box.scrollTop = box.scrollHeight;
+
+    // Jump to Message Functionality
+    function jumpToMessage(msgId) {
+        // 1. Hide Modal
+        const modalElement = document.getElementById('pinModal');
+        const modal = bootstrap.Modal.getInstance(modalElement);
+        if(modal) modal.hide();
+
+        // 2. Find and Scroll to Target
+        const target = document.getElementById('msg-' + msgId);
+        if (target) {
+            target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+            // 3. Visual Flash Effect
+            const bubble = target.querySelector('.msg-bubble');
+            bubble.classList.add('highlight-flash');
+            
+            // Remove highlight after animation
+            setTimeout(() => {
+                bubble.classList.remove('highlight-flash');
+            }, 2000);
+        }
+    }
+</script>
+{% endblock %}

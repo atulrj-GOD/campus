@@ -1,0 +1,459 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta http-equiv="refresh" content="30">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CampusHub | Elevate Your Talent</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    
+    <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700;800&display=swap');
+    
+    body {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        /* PREMIUM GRADIENT: Added a third stop for better depth */
+        background: linear-gradient(180deg, #0f172a 0%, #020617 35%, #0c0a35 100%);
+        background-attachment: fixed;
+        color: #e2e8f0;
+        overflow-x: hidden; 
+    }
+
+    :root {
+        scroll-behavior: smooth;
+    }
+
+    /* GLASS NAV IMPROVEMENT */
+    .glass-nav {
+        background: rgba(2, 6, 23, 0.8);
+        backdrop-filter: blur(20px) saturate(180%);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    /* HERO TEXT SHADOW (For readability) */
+    .hero-title {
+        text-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    }
+
+    /* BENTO & CARD GLOW */
+    .bento-item, .live-card {
+        transition: all 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+        border: 1px solid rgba(255,255,255,0.05);
+    }
+
+    .bento-item:hover, .live-card:hover {
+        transform: translateY(-5px);
+        border-color: rgba(99, 102, 241, 0.4);
+        box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+    }
+
+    /* LIVE DOT PULSE */
+    .live-dot {
+        animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+        0% { transform: scale(0.9); opacity: 1; box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+        70% { transform: scale(1.1); opacity: 0.7; box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+        100% { transform: scale(0.9); opacity: 1; box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+    }
+
+    /* CURSOR FLUIDITY */
+    #cursor-dot {
+        transform: translate(-50%, -50%);
+        mix-blend-mode: difference;
+        pointer-events: none;
+        transition: width 0.3s, height 0.3s, background-color 0.3s, transform 0.15s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .cursor-hover {
+        transform: translate(-50%, -50%) scale(3) !important;
+        background-color: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255,255,255,0.2) !important;
+    }
+
+    /* CUSTOM SCROLLBAR (Modern Look) */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #020617; }
+    ::-webkit-scrollbar-thumb { 
+        background: linear-gradient(#4f46e5, #020617); 
+        border-radius: 10px; 
+    }
+    footer img {
+    filter: grayscale(100%) contrast(1.1);
+    /* This makes the image look like part of the dark background until hovered */
+}
+
+footer .group:hover img {
+    filter: grayscale(0%) contrast(1);
+    transform: rotate(3deg) scale(1.05);
+}
+    </style>
+</head>
+<body class="antialiased">
+    
+    <div id="cursor-dot" class="hidden md:block fixed top-0 left-0 w-5 h-5 border-2 border-white rounded-full z-[9999]"></div>
+
+    <header class="relative min-h-[90vh] flex items-center justify-center overflow-hidden">
+        <div class="absolute inset-0 z-0">
+            <img src="{% static 'images/home.jpg' %}" 
+                 alt="Campus Hub Banner" 
+                 class="w-full h-full object-cover scale-105 hover:scale-110 transition duration-[3000ms] ease-out">
+            <div class="absolute inset-0 bg-gradient-to-b from-slate-900/40 via-slate-900/80 to-[#0f172a]"></div>
+        </div>
+
+        <nav class="glass-nav fixed w-full z-50 top-0 left-0">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex justify-between h-20 items-center">
+                    <div class="flex items-center space-x-3 group cursor-pointer">
+                        <div class="w-11 h-11 bg-indigo-600 rounded-2xl flex items-center justify-center text-white shadow-lg group-hover:rotate-12 transition-all">
+                            <i class="fas fa-bolt text-xl"></i>
+                        </div>
+                        <span class="text-2xl font-extrabold text-white tracking-tight">CampusHub</span>
+                    </div>
+
+                    <div class="hidden md:flex items-center space-x-8 text-sm font-bold text-white/90">
+                        <a href="{% url 'home' %}" class="hover:text-indigo-400 transition-colors">Home</a>
+                        <a href="{% url 'gallery' %}" class="hover:text-indigo-400 transition-colors">Gallery</a>
+                        <a href="{% url 'clubs' %}" class="hover:text-indigo-400 transition-colors">Clubs</a>
+                        {% if user.is_authenticated %}
+                            <a href="{% url 'dashboard' %}" class="px-6 py-2.5 bg-indigo-600 text-white rounded-full hover:bg-indigo-700 transition shadow-lg">Dashboard</a>
+                        {% else %}
+                            <a href="{% url 'login' %}" class="hover:text-indigo-400 transition">Login</a>
+                            <a href="{% url 'register' %}" class="px-6 py-2.5 bg-white text-slate-900 rounded-full hover:bg-indigo-50 transition font-bold shadow-xl">Get Started</a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <div class="max-w-7xl mx-auto text-center relative z-10 px-4 mt-20">
+            <div class="inline-block px-4 py-1.5 mb-6 bg-white/5 border border-white/10 backdrop-blur-md rounded-full" data-aos="fade-down">
+                <span class="text-xs font-bold text-indigo-300 uppercase tracking-widest">Ananthakrishanan MCA</span>
+            </div>
+            
+            <h1 class="hero-title text-6xl md:text-8xl font-black text-white mb-8 tracking-tighter leading-[1.1]" data-aos="fade-up">
+                MBITS<br>
+                <span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 via-purple-400 to-indigo-400">ARTS & SPORTS</span>
+            </h1>
+            
+            <p class="text-xl text-white/70 mb-12 max-w-2xl mx-auto font-medium leading-relaxed" data-aos="fade-up" data-aos-delay="100">
+                Join the ultimate arena where sports and arts collide. Track scores, join clubs, and showcase your talent.
+            </p>
+            
+            {% if not user.is_authenticated %}
+            <div class="flex flex-col sm:flex-row justify-center gap-6" data-aos="fade-up" data-aos-delay="200">
+                <a href="{% url 'register' %}" class="px-10 py-5 bg-indigo-600 text-white rounded-2xl font-bold hover:bg-indigo-700 hover:-translate-y-1 transition-all shadow-2xl shadow-indigo-600/20">
+                    Join the Community
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </header>
+    <hr>
+     <hr>
+      <hr> <hr>
+       <hr>
+
+    <!-- LIVE ARENA SECTION -->
+<div class="max-w-7xl mx-auto px-4 mt-10 relative z-20"> <!-- Changed -mt-20 to mt-10 to ensure visibility -->
+    
+    {% if live_scores %}
+    <div class="mb-16">
+        <div class="flex items-center justify-between mb-10">
+            <div class="flex items-center space-x-3">
+                <span class="live-dot w-3 h-3 bg-red-500 rounded-full"></span>
+                <h2 class="text-2xl font-black text-white uppercase italic tracking-tighter">Live Arena</h2>
+            </div>
+            <span class="text-xs font-bold text-slate-400 uppercase tracking-widest">
+                Active Matches: {{ live_scores.count }}
+            </span>
+        </div>
+        
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+           {% for score in live_scores %}
+<div class="live-card bg-white/5 backdrop-blur-xl border border-white/10 p-8 rounded-[2.5rem]" data-aos="zoom-in">
+    <div class="flex justify-between items-center mb-8">
+        <span class="px-4 py-1.5 bg-indigo-500/10 text-indigo-400 text-[11px] font-black uppercase tracking-widest rounded-lg">
+            {{ score.event.title }}
+        </span>
+        <span class="text-[11px] font-extrabold text-red-500 bg-red-500/10 px-3 py-1 rounded-full uppercase tracking-tighter">LIVE</span>
+    </div>
+    
+    <div class="flex items-center justify-between gap-4">
+        <div class="flex-1 text-center">
+            <!-- ✅ Added .name because Team is a ForeignKey -->
+            <p class="font-black text-white text-sm uppercase truncate">{{ score.team_a.name }}</p>
+        </div>
+        
+        <div class="bg-indigo-600 text-white px-5 py-3 rounded-2xl font-black text-3xl shadow-lg tabular-nums">
+            {{ score.score_a }}<span class="opacity-50 mx-1">:</span>{{ score.score_b }}
+        </div>
+        
+        <div class="flex-1 text-center">
+            <!-- ✅ Added .name and handle null for Arts/Solo events -->
+            <p class="font-black text-white text-sm uppercase truncate">
+                {{ score.team_b.name|default:"SOLO" }}
+            </p>
+        </div>
+    </div>
+
+    <div class="mt-6 text-center">
+        <!-- ✅ Changed .status to .extra_info (your model field) -->
+        <p class="text-[10px] font-bold text-indigo-300 uppercase tracking-[0.2em] animate-pulse">
+            {{ score.extra_info|default:"IN PROGRESS" }}
+        </p>
+    </div>
+</div>
+{% endfor %}
+
+
+            <!-- Motivational Card to fill the 3rd column if only 2 matches exist -->
+            {% if live_scores.count < 3 %}
+            <div class="md:col-span-1 bg-white/5 backdrop-blur-xl border border-white/10 p-8 rounded-[2.5rem] flex flex-col justify-center relative overflow-hidden group">
+                 <span class="text-indigo-400 font-black text-[10px] uppercase tracking-widest mb-2 block">Campus Spirit</span>
+                 <p class="text-lg font-bold text-white leading-tight">"Talent wins games, but teamwork wins championships."</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+    {% if active_standings_events %}
+    <section class="mb-20" data-aos="fade-up">
+        <div class="flex items-center space-x-3 mb-10">
+            <div class="w-10 h-1 bg-indigo-500 rounded-full"></div>
+            <h2 class="text-3xl font-black text-white uppercase italic tracking-tighter">Live Rankings</h2>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-10">
+            {% for event in active_standings_events %}
+            <div class="bg-white/5 backdrop-blur-2xl border border-white/10 rounded-[3rem] overflow-hidden group hover:border-indigo-500/30 transition-all duration-500">
+                <div class="p-8 border-b border-white/5 flex justify-between items-center bg-gradient-to-r from-indigo-600/10 to-transparent">
+                    <div>
+                        <span class="text-[10px] font-black text-indigo-400 uppercase tracking-[0.2em]">{{ event.get_event_type_display }}</span>
+                        <h3 class="text-xl font-bold text-white uppercase">{{ event.title }}</h3>
+                    </div>
+                    <a href="{% url 'points_table' event.id %}" class="w-10 h-10 bg-white/5 rounded-full flex items-center justify-center hover:bg-indigo-600 transition-colors">
+                        <i class="fas fa-arrow-right text-xs"></i>
+                    </a>
+                </div>
+
+                <div class="p-6">
+                    {% for entry in event.pointstable_set.all|dictsortreversed:"points"|slice:":3" %}
+                    <div class="flex items-center justify-between p-4 mb-2 bg-white/5 rounded-2xl hover:bg-white/10 transition-colors">
+                        <div class="flex items-center gap-4">
+                            <span class="text-lg font-black {% if forloop.first %}text-yellow-500{% else %}text-slate-500{% endif %}">#{{ forloop.counter }}</span>
+                            <span class="font-bold text-slate-200">{{ entry.team.name }}</span>
+                        </div>
+                        <span class="font-black text-indigo-400 text-lg">{{ entry.points }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+</div>
+{% if campus_news %}
+    <section class="mb-20" id="news-section">
+        <div class="flex items-center justify-between mb-10">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 bg-indigo-600/20 rounded-xl flex items-center justify-center text-indigo-400 border border-indigo-500/30">
+                    <i class="fa-solid fa-tower-broadcast text-lg animate-pulse"></i>
+                </div>
+                <h2 class="text-2xl font-black text-white uppercase italic tracking-tighter">Campus News</h2>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {% for news in campus_news %}
+            <div class="group bg-white/5 backdrop-blur-xl border border-white/10 rounded-[2.5rem] overflow-hidden hover:border-indigo-500/50 transition-all duration-500" data-aos="fade-up">
+                <div class="relative h-48 overflow-hidden">
+                    {% if news.image %}
+                        <img src="{{ news.image.url }}" alt="{{ news.title }}" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110">
+                    {% else %}
+                        <div class="w-full h-full bg-slate-800 flex items-center justify-center"><i class="fa-solid fa-newspaper text-3xl opacity-20"></i></div>
+                    {% endif %}
+                    <div class="absolute top-4 left-4">
+                        <span class="px-3 py-1 bg-indigo-600/80 backdrop-blur-md text-white text-[9px] font-black uppercase tracking-widest rounded-lg">Update</span>
+                    </div>
+                </div>
+                <div class="p-8">
+                    <span class="text-[10px] font-bold text-indigo-400 uppercase tracking-widest mb-3 block">{{ news.created_at|date:"M d, Y" }}</span>
+                    <h3 class="text-xl font-black text-white mb-3 leading-tight group-hover:text-indigo-400 transition-colors">{{ news.title }}</h3>
+                    <p class="text-slate-400 text-sm font-medium leading-relaxed line-clamp-2 mb-6">{{ news.description }}</p>
+                    <div class="pt-5 border-t border-white/5">
+                        <!-- <button class="text-[10px] font-black text-white uppercase tracking-widest flex items-center gap-2">Read Broadcast <i class="fa-solid fa-arrow-right text-indigo-500"></i></button> -->
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+</div>
+    
+
+    <section class="py-24 px-4 bg-slate-900 text-white rounded-[3rem] md:rounded-[5rem] mx-2 md:mx-6 my-10 relative overflow-hidden">
+        <div class="absolute top-0 right-0 w-96 h-96 bg-gradient-to-r from-indigo-500 to-purple-600 shadow-lg shadow-indigo-900/40/10 rounded-full blur-[100px] opacity-20"></div>
+        <div class="max-w-7xl mx-auto relative z-10">
+            <h2 class="text-4xl font-black mb-16 tracking-tight uppercase">Upcoming Events</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                {% for event in upcoming_events %}
+                <div class="group flex flex-col bg-white/5 p-10 rounded-[3.5rem] border border-white/5 hover:bg-white/10 transition-all duration-500" data-aos="fade-up">
+                    <div class="mb-8">
+                        <span class="text-indigo-400 font-extrabold text-xs uppercase tracking-[0.2em]">{{ event.date|date:"l, M d" }}</span>
+                        <h3 class="text-3xl font-black mt-3 leading-tight group-hover:text-indigo-300 transition-colors">{{ event.title }}</h3>
+                    </div>
+                    <p class="text-slate-400 mb-10 leading-relaxed font-medium line-clamp-2">{{ event.description }}</p>
+                    <div class="flex justify-between items-center mt-auto border-t border-white/5 pt-8">
+                        <span class="text-[10px] bg-indigo-500/10 border border-indigo-500/20 px-4 py-1.5 rounded-full text-indigo-300 font-black uppercase tracking-widest">{{ event.club.name }}</span>
+                        {% if user.is_authenticated %}
+                            {% if user.role == 'student' %}
+                                <a href="{% url 'register_event' event.id %}" class="bg-indigo-600 hover:bg-indigo-500 p-4 rounded-2xl transition-all hover:scale-110"><i class="fas fa-plus"></i></a>
+                            {% elif user.role == 'coordinator' %}
+                                <a href="{% url 'coordinator_dashboard' %}" class="text-xs font-black text-indigo-400 hover:text-white flex items-center gap-2">MANAGE <i class="fas fa-arrow-right text-[10px]"></i></a>
+                            {% endif %}
+                        {% else %}
+                            <a href="{% url 'login' %}" class="text-[10px] font-black text-slate-500 hover:text-white flex items-center gap-2">LOGIN TO REGISTER <i class="fas fa-lock"></i></a>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+
+    <section class="py-24 px-4 bg-white rounded-[3rem] md:rounded-[5rem] mx-2 md:mx-6">
+        <div class="max-w-7xl mx-auto">
+            <div class="flex flex-col md:flex-row justify-between items-end mb-16 gap-6">
+                <div>
+                    <h2 class="text-5xl font-black text-slate-900 tracking-tighter uppercase italic">Captured <span class="text-indigo-600">Moments</span></h2>
+                    <p class="text-slate-500 font-semibold mt-3 text-lg">Visual highlights from the heart of campus.</p>
+                </div>
+                <a href="{% url 'gallery' %}" class="group flex items-center gap-4 px-8 py-4 bg-slate-100 hover:bg-indigo-600 text-slate-900 hover:text-white rounded-2xl font-black transition-all">VIEW FULL GALLERY <i class="fas fa-arrow-right group-hover:translate-x-2 transition-transform"></i></a>
+            </div>
+
+            <div class="grid grid-cols-2 md:grid-cols-4 md:grid-rows-2 gap-6 h-[600px] md:h-[750px]">
+                {% for photo in gallery_images|slice:":5" %}
+                    <div class="bento-item relative overflow-hidden rounded-[3rem] group bg-slate-100 {% if forloop.first %} col-span-2 row-span-2 {% endif %} {% if forloop.counter == 2 %} col-span-2 md:col-span-1 {% endif %}">
+                        <img src="{{ photo.image.url }}" alt="{{ photo.title }}" class="absolute inset-0 w-full h-full object-cover transition-transform duration-1000 group-hover:scale-110">
+                        <div class="absolute inset-0 bg-gradient-to-t from-slate-900 via-slate-900/20 to-transparent opacity-0 group-hover:opacity-100 transition-all duration-500 flex flex-col justify-end p-10">
+                            <span class="text-indigo-400 text-xs font-black uppercase tracking-[0.2em] mb-3">{{ photo.event.title|default:"Campus Life" }}</span>
+                            <h3 class="text-white text-2xl font-bold leading-tight">{{ photo.title }}</h3>
+                        </div>
+                    </div>
+                {% empty %}
+                <div class="col-lg-4" id="registered">
+    <div class="d-flex align-items-center mb-4">
+        <h4 class="fw-800 mb-0">My Tickets</h4>
+        <span class="badge bg-primary rounded-pill ms-3 shadow-sm">{{ registered_events|length }}</span>
+    </div>
+    
+    {% for reg in registered_events %}
+    <div class="ticket-stub shadow-sm animate__animated animate__fadeInRight">
+        <div class="flex-grow-1">
+            <h6 class="fw-800 mb-1 text-dark">{{ reg.event.title|truncatechars:22 }}</h6>
+            <p class="mb-2 text-muted fw-bold" style="font-size: 0.7rem;">
+                <i class="fa-regular fa-calendar me-1 text-primary"></i> {{ reg.event.date|date:"D, M d"|upper }}
+            </p>
+            
+            <div class="d-flex gap-2">
+                {% if not reg.event.is_completed %}
+                    <a href="{% url 'event_chat' reg.event.id %}" class="btn btn-sm btn-outline-primary rounded-pill px-3 fw-bold" style="font-size: 0.65rem;">
+                        <i class="fa-solid fa-comments me-1"></i>Chat
+                    </a>
+                {% else %}
+                    <a href="{% url 'download_certificate' reg.event.id %}" class="btn btn-sm btn-success rounded-pill px-3 fw-bold animate__animated animate__pulse animate__infinite" style="font-size: 0.65rem; background: #10b981; border: none;">
+                        <i class="fa-solid fa-medal me-1"></i>CLAIM CERTIFICATE
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="text-end">
+            {% if reg.event.is_completed %}
+                <span class="badge bg-dark text-white rounded-pill px-3 py-2 fw-bold" style="font-size: 0.6rem;">FINISHED</span>
+            {% elif reg.approved %}
+                <span class="badge bg-success text-white rounded-pill px-3 py-2 fw-bold" style="font-size: 0.6rem;">VALID</span>
+            {% else %}
+                <span class="badge bg-warning text-dark rounded-pill px-3 py-2 fw-bold" style="font-size: 0.6rem;">PENDING</span>
+            {% endif %}
+        </div>
+    </div>
+    {% empty %}
+        <p class="text-center text-muted small">No tickets found.</p>
+    {% endfor %}
+</div>
+                    
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+
+    <footer class="py-20 border-t border-white/5 bg-slate-950/50">
+    <div class="max-w-7xl mx-auto px-4">
+        <div class="flex flex-col md:flex-row justify-between items-center gap-12">
+            
+            <div class="text-center md:text-left">
+                <div class="flex justify-center md:justify-start space-x-8 mb-6 text-slate-500">
+                    <a href="#" class="hover:text-indigo-600 transition-all hover:scale-110"><i class="fab fa-instagram text-2xl"></i></a>
+                    <a href="#" class="hover:text-indigo-600 transition-all hover:scale-110"><i class="fab fa-twitter text-2xl"></i></a>
+                    <a href="#" class="hover:text-indigo-600 transition-all hover:scale-110"><i class="fab fa-facebook text-2xl"></i></a>
+                </div>
+                <p class="text-slate-500 text-[10px] font-black uppercase tracking-[0.4em]">
+                    &copy; 2026 CampusHub &bull; Piravom Kerala
+                </p>
+            </div>
+            <a href="https://mbits.ac.in/" target="_blank" class="inline-flex items-center gap-2 text-[10px] font-bold text-indigo-400/60 hover:text-indigo-400 transition-all uppercase tracking-widest border border-indigo-500/20 px-5 py-2.5 rounded-full hover:bg-indigo-500/10 hover:border-indigo-500/40">
+                    Visit MBITS Official <i class="fas fa-external-link-alt text-[8px]"></i>
+                </a>
+
+            <div class="flex items-center gap-4 group opacity-40 hover:opacity-100 transition-opacity duration-700 cursor-pointer" data-aos="fade-left">
+                <div class="text-right">
+                    <p class="text-[10px] font-bold text-indigo-400 uppercase tracking-widest mb-1">Architected By</p>
+                    <p class="text-sm font-black text-white tracking-tighter">Ananthakrishnan</p>
+                    <p class="text-[9px] text-slate-500 font-medium">MCA  | Developer</p>
+                </div>
+                
+                <div class="relative">
+                    <img src="{% static 'images/ana.jpg' %}" 
+                         alt="Developer" 
+                         class="w-14 h-14 rounded-2xl object-cover grayscale group-hover:grayscale-0 transition-all duration-700 border border-white/10 group-hover:border-indigo-500/50 shadow-2xl">
+                    <div class="absolute inset-0 rounded-2xl bg-indigo-600/10 group-hover:bg-transparent transition-colors"></div>
+                </div>
+            </div>
+            
+
+        </div>
+    </div>
+</footer>
+
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script>
+        AOS.init({ duration: 1000, once: true, easing: 'ease-out-back' });
+
+        const dot = document.getElementById('cursor-dot');
+        window.addEventListener('mousemove', (e) => {
+            // Using requestAnimationFrame for smoother cursor performance
+            window.requestAnimationFrame(() => {
+                dot.style.left = e.clientX + 'px';
+                dot.style.top = e.clientY + 'px';
+            });
+        });
+
+        const interactives = document.querySelectorAll('a, button, .bento-item, .group, .cursor-pointer, .live-card');
+        interactives.forEach(el => {
+            el.addEventListener('mouseenter', () => dot.classList.add('cursor-hover'));
+            el.addEventListener('mouseleave', () => dot.classList.remove('cursor-hover'));
+        });
+    </script>
+</body>
+</html>
